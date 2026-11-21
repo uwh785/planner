@@ -5,7 +5,7 @@ import {
   isEventEndValid,
 } from '@/application/calendar/eventDays';
 import { DEFAULT_EVENT_COLOR } from '@/application/calendar/eventColors';
-import { dateInDays } from '@/application/calendar/reminders';
+import { dateInDays, daysUntil } from '@/application/calendar/reminders';
 import {
   fromDateInputValue,
   startOfLocalDay,
@@ -265,6 +265,16 @@ export function EventEditScreen({
   const shortcut =
     SHORTCUT_DAYS.find(days => dateInDays(today, days) === formDate) ?? null;
 
+  // The count runs from the form's date, so an edited event keeps counting
+  // down day by day (it is recomputed against today on every render).
+  const daysLeft = daysUntil(values.date, today);
+  const daysLeftText =
+    daysLeft > 0
+      ? t('reminderDaysLeft', { count: daysLeft })
+      : daysLeft === 0
+      ? t('dateToday')
+      : null;
+
   return (
     <Frame>
       <ScreenHeader
@@ -274,6 +284,7 @@ export function EventEditScreen({
       <EventEditForm
         values={values}
         dateText={dateText(values.date, today, i18n.locale)}
+        daysLeftText={daysLeftText}
         shortcut={shortcut}
         titleError={titleError}
         startError={startError}

@@ -380,6 +380,14 @@ describe('edit and delete an event', () => {
     });
   });
 
+  it('shows how many days are left for the date in the form', async () => {
+    await openEdit();
+    expect(screen.getByText('Today')).toBeTruthy();
+    fireEvent.press(screen.getByRole('radio', { name: 'In 30 days' }));
+    expect(await screen.findByText('30 days left')).toBeTruthy();
+    expect(screen.queryByText('Today')).toBeNull();
+  });
+
   it('moves an existing event with a shortcut, keeping its time', async () => {
     const created = await openEdit();
     fireEvent.press(screen.getByRole('radio', { name: 'In 30 days' }));
