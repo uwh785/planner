@@ -45,6 +45,8 @@ interface EventEditFormProps {
   values: EventFormValues;
   /** "Oct 22, 2026". */
   dateText: string;
+  /** "29 days left" for a day to come, "Today", or null for a past day. */
+  daysLeftText: string | null;
   /** The shortcut the form date matches today, if any. */
   shortcut: ShortcutDays | null;
   titleError: string | null;
@@ -78,6 +80,11 @@ const makeStyles = (t: Theme) => ({
   rowLabel: { ...t.typography.body, color: t.colors.text, flexShrink: 1 },
   times: { flexDirection: 'row' as const, gap: t.spacing.sm },
   timesWrap: { marginBottom: t.spacing.xs },
+  daysLeft: {
+    ...t.typography.callout,
+    color: t.colors.textMuted,
+    marginBottom: t.spacing.xs,
+  },
   notes: { minHeight: 96, textAlignVertical: 'top' as const },
   actions: { gap: t.spacing.sm, marginTop: t.spacing.xs },
   clear: { alignItems: 'flex-start' as const, marginBottom: t.spacing.md },
@@ -95,6 +102,7 @@ const makeStyles = (t: Theme) => ({
 export function EventEditForm({
   values,
   dateText,
+  daysLeftText,
   shortcut,
   titleError,
   startError,
@@ -147,6 +155,11 @@ export function EventEditForm({
           onPress={onPickDate}
         />
       </View>
+      {daysLeftText !== null ? (
+        <Text style={styles.daysLeft} accessibilityLiveRegion="polite">
+          {daysLeftText}
+        </Text>
+      ) : null}
       <View style={styles.shortcuts}>
         <FilterChips
           label={t('eventShortcuts')}
