@@ -148,7 +148,6 @@
 </script>
 
 <div class="dashboard">
-  <h1>{t('dashboardTitle')}</h1>
 
   {#if reminders.length > 0}
     <section class="reminders">
@@ -322,11 +321,6 @@
     display: flex;
     flex-direction: column;
     gap: 20px;
-  }
-
-  h1 {
-    font-size: 24px;
-    font-weight: 700;
   }
 
   h2 {
