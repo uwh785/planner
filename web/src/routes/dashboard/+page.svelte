@@ -265,7 +265,6 @@
 
     {#if d.active.length > 0}
       <section class="section">
-        <h2>{t('dashboardActive')}</h2>
         <div class="task-list">
           {#each d.active as task}
             <TaskCard
@@ -286,7 +285,6 @@
 
     {#if d.overdue.length > 0}
       <section class="section">
-        <h2 class="overdue-title">{t('dashboardOverdue')}</h2>
         <div class="task-list">
           {#each d.overdue as task}
             <TaskCard
@@ -303,7 +301,6 @@
 
     {#if d.upcoming.length > 0}
       <section class="section">
-        <h2>{t('dashboardUpcoming')}</h2>
         <div class="task-list">
           {#each d.upcoming as task}
             <TaskCard
