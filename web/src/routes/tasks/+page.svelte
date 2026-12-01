@@ -226,10 +226,6 @@
     {#each groupSections() as section (section.key)}
       {#if section.items.length > 0}
         <section class="task-group">
-          <h2 class="group-title" class:group-overdue={section.overdueGroup}>
-            {section.label}
-            <span class="group-count">{section.items.length}</span>
-          </h2>
           <div class="task-list">
             {#each section.items as task (task.task_id)}
               <TaskCard

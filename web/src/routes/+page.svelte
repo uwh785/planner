@@ -63,7 +63,6 @@
     </section>
 
     <section id="features" class="features">
-      <h2 class="section-title">{t('landingFeaturesTitle')}</h2>
       <p class="section-subtitle">{t('landingFeaturesSubtitle')}</p>
       <div class="feature-grid">
         {#each features as f}
@@ -79,7 +78,6 @@
     </section>
 
     <section id="pricing" class="pricing">
-      <h2 class="section-title">{t('landingPricingTitle')}</h2>
       <p class="section-subtitle">{t('landingPricingSubtitle')}</p>
       <div class="plan-grid">
         {#each plans as plan}
@@ -102,7 +100,6 @@
     </section>
 
     <section class="final">
-      <h2 class="section-title">{t('landingFinalTitle')}</h2>
       <p class="section-subtitle">{t('landingFinalSubtitle')}</p>
       <div class="hero-actions">
         <a href="/login" class="btn btn-primary cta">{t('landingCtaStart')}</a>
