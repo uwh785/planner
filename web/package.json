@@ -11,6 +11,7 @@
     "deploy": "npm run build && wrangler pages deploy build --project-name=planner-etr"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@sveltejs/adapter-static": "^3.0.0",
     "@sveltejs/kit": "^2.0.0",
     "@sveltejs/vite-plugin-svelte": "^5.0.0",
