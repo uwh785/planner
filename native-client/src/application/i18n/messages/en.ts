@@ -301,6 +301,8 @@ export const en: Record<keyof typeof es, Message> = {
   eventRemind: 'Remind me on the home panel',
   eventShortcuts: 'Date shortcuts',
   eventInDays: 'In {count} days',
+  reminderNotifyToday: 'It is today',
+  reminderNotifyTomorrow: 'It is tomorrow',
   dashboardReminders: 'Reminders',
   reminderDaysLeft: {
     one: '{count} day left',

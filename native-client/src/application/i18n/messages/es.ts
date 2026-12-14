@@ -299,6 +299,8 @@ export const es = {
   eventRemind: 'Recordar en inicio',
   eventShortcuts: 'Atajos de fecha',
   eventInDays: 'En {count} días',
+  reminderNotifyToday: 'Es hoy',
+  reminderNotifyTomorrow: 'Es mañana',
   dashboardReminders: 'Recordatorios',
   reminderDaysLeft: {
     one: 'Falta {count} día',
