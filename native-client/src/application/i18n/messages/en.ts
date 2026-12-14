@@ -80,6 +80,7 @@ export const en: Record<keyof typeof es, Message> = {
   tasksEmptyHint: 'Type above to add your first task.',
   tasksNoMatch: 'No task matches this filter.',
   tasksAll: 'All',
+  tasksAllLists: 'All lists',
   tasksPending: 'Pending',
   tasksInProgress: 'In Progress',
   tasksCompleted: 'Completed',

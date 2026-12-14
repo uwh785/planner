@@ -31,6 +31,10 @@ Spanish is the default, as on the web, with English as an option. Open **Config*
 
 Checks: `npm run typecheck`, `npm run lint`, `npm test`.
 
+### Release APK
+
+`npm run apk` builds `android/app/build/outputs/apk/release/app-release.apk` for phones (arm64-v8a and armeabi-v7a only, minified and resource-shrunk, about 39 MB). Plain `./gradlew assembleRelease` also packs the x86 libraries for emulators. The release key comes from the untracked `android/keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`); without it the build warns and signs with the debug key, which installs but is not shippable. Changing the key later means uninstalling the app once, so sync first.
+
 ## Architecture
 
 Source lives in `src/`; the `@/*` alias maps to `src/*`.

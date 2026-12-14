@@ -1,6 +1,8 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { Button } from '../atoms/Button';
+import { ArrowLeft } from '../atoms/icons';
+import { IconButton } from '../atoms/IconButton';
 import { useT } from '../../i18n/I18nProvider';
 import { useStyles } from '../../theme';
 import type { Theme } from '../../theme';
@@ -32,9 +34,13 @@ const makeStyles = (t: Theme) => ({
     flexWrap: 'wrap' as const,
     alignItems: 'center' as const,
     justifyContent: 'space-between' as const,
-    marginHorizontal: -t.spacing.md,
   },
-  actions: { flexDirection: 'row' as const, flexWrap: 'wrap' as const },
+  // The link buttons carry their own padding; pull the last one to the edge.
+  actions: {
+    flexDirection: 'row' as const,
+    flexWrap: 'wrap' as const,
+    marginRight: -t.spacing.md,
+  },
   title: { ...t.typography.title, color: t.colors.text },
   // 1dp tall and clipped: TalkBack still reaches it, nothing is drawn.
   titleHidden: { height: 1, overflow: 'hidden' as const, opacity: 0 },
@@ -58,7 +64,7 @@ export function ScreenHeader({
       {onBack || actions.length > 0 ? (
         <View style={styles.bar}>
           {onBack ? (
-            <Button variant="link" label={t('back')} onPress={onBack} />
+            <IconButton icon={ArrowLeft} label={t('back')} onPress={onBack} />
           ) : (
             <View />
           )}

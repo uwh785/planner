@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -30,7 +30,21 @@ const LABEL = {
   Config: 'navConfig',
 } as const;
 
+/** From this window width (dp) the bar becomes a navigation rail on the left. */
+export const RAIL_MIN_WIDTH = 840;
+
+/** Labels follow the system font only this far, so five fit across a phone. */
+const MAX_LABEL_SCALE = 1.3;
+
 const makeStyles = (t: Theme) => ({
+  rail: {
+    flexDirection: 'column' as const,
+    justifyContent: 'center' as const,
+    width: 96,
+    borderTopWidth: 0,
+    borderRightWidth: 1,
+    borderRightColor: t.colors.border,
+  },
   bar: {
     flexDirection: 'row' as const,
     alignItems: 'stretch' as const,
@@ -47,7 +61,18 @@ const makeStyles = (t: Theme) => ({
     paddingVertical: 6,
     paddingHorizontal: 4,
   },
+  // In the rail the tabs stack at their own height instead of sharing it.
+  railTab: { flex: 0, minHeight: 72, paddingVertical: 12 },
   pressed: { opacity: 0.8 },
+  // Material's active indicator: a pill behind the icon of the selected tab.
+  indicator: {
+    width: 56,
+    height: 32,
+    borderRadius: t.radii.pill,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
+  indicatorOn: { backgroundColor: t.colors.surface2 },
   label: {
     ...t.typography.caption,
     color: t.colors.textMuted,
@@ -59,19 +84,29 @@ const makeStyles = (t: Theme) => ({
 
 /**
  * The web's mobile bottom bar: an icon over a label for Panel, Tasks,
- * Schedule, Calendar and Config, the accent on the selected one, clear of the system gesture area.
- * Every tab is at least 56dp tall and grows with the system font.
+ * Schedule, Calendar and Config, the selected one in the accent with an
+ * indicator pill, clear of the system gesture area. On wide windows the same
+ * tabs stand in a column on the left (a navigation rail).
+ * Every tab is at least 56dp tall; labels follow the system font up to 1.3x
+ * and then shrink to stay on one line.
  */
 export function TabBar({ state, navigation }: BottomTabBarProps) {
   const t = useT();
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const rail = width >= RAIL_MIN_WIDTH;
   return (
     <View
       accessibilityRole="tablist"
       accessibilityLabel={t('tabsLabel')}
-      style={[styles.bar, { paddingBottom: insets.bottom }]}
+      style={[
+        styles.bar,
+        rail
+          ? [styles.rail, { paddingLeft: insets.left, paddingTop: insets.top }]
+          : { paddingBottom: insets.bottom },
+      ]}
     >
       {state.routes.map((route, index) => {
         const name = route.name as keyof TabParamList;
@@ -99,10 +134,24 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
             onLongPress={() =>
               navigation.emit({ type: 'tabLongPress', target: route.key })
             }
-            style={({ pressed }) => [styles.tab, pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.tab,
+              rail ? styles.railTab : null,
+              pressed && styles.pressed,
+            ]}
           >
-            <Icon size={22} color={color} strokeWidth={selected ? 2.5 : 2} />
-            <Text style={[styles.label, selected ? styles.labelOn : null]}>
+            <View
+              style={[styles.indicator, selected ? styles.indicatorOn : null]}
+            >
+              <Icon size={22} color={color} strokeWidth={selected ? 2.5 : 2} />
+            </View>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
+              maxFontSizeMultiplier={MAX_LABEL_SCALE}
+              style={[styles.label, selected ? styles.labelOn : null]}
+            >
               {label}
             </Text>
           </Pressable>

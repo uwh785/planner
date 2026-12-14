@@ -395,7 +395,7 @@ describe('filters', () => {
       within(group)
         .getAllByRole('radio')
         .map(r => r.props.accessibilityLabel),
-    ).toEqual(['All', 'Home', 'Work']);
+    ).toEqual(['All lists', 'Home', 'Work']);
     fireEvent.press(list('Home'));
     await settle();
     expect(titles()).toEqual(['pending home']);
@@ -405,7 +405,7 @@ describe('filters', () => {
     fireEvent.press(list('Work'));
     await settle();
     expect(titles()).toEqual([]);
-    fireEvent.press(list('All'));
+    fireEvent.press(list('All lists'));
     await settle();
     expect(titles()).toContain('pending loose');
   });
@@ -446,7 +446,7 @@ describe('filters', () => {
     expect(
       (await env.world.tasks.list()).find(t => t.title === 'Water plants'),
     ).toMatchObject({ listId: home.id });
-    fireEvent.press(list('All'));
+    fireEvent.press(list('All lists'));
     await settle();
     await add('Loose again');
     await card('Loose again');

@@ -1,11 +1,21 @@
 import React from 'react';
-import { ScrollView, StatusBar, useColorScheme } from 'react-native';
+import { ScrollView, StatusBar, useColorScheme, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useStyles } from '../../theme';
 import type { Theme } from '../../theme';
 
+/** Widest a screen's content grows, in dp. */
+export const MAX_CONTENT_WIDTH = 640;
+
 const makeStyles = (t: Theme) => ({
   root: { flex: 1, backgroundColor: t.colors.background },
+  // Wide windows (tablets, unfolded foldables) keep a phone-width column.
+  column: {
+    flex: 1,
+    width: '100%' as const,
+    maxWidth: MAX_CONTENT_WIDTH,
+    alignSelf: 'center' as const,
+  },
   content: {
     flexGrow: 1,
     justifyContent: 'center' as const,
@@ -25,7 +35,7 @@ export function Frame({ children }: { children: React.ReactNode }) {
   return (
     <SafeAreaView style={styles.root}>
       <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
-      {children}
+      <View style={styles.column}>{children}</View>
     </SafeAreaView>
   );
 }

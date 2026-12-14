@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo } from 'react';
-import { useColorScheme } from 'react-native';
+import { useColorScheme, useWindowDimensions } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import {
   createBottomTabNavigator,
@@ -13,7 +13,7 @@ import {
   type PlannerRuntime,
 } from '@/application/planner/createPlanner';
 import { MessageView } from '../components/molecules/MessageView';
-import { TabBar } from '../components/organisms/TabBar';
+import { RAIL_MIN_WIDTH, TabBar } from '../components/organisms/TabBar';
 import { ContainerProvider, useAcquiredContainer } from '../containerContext';
 import { PlannerProvider } from '../plannerContext';
 import { useT } from '../i18n/I18nProvider';
@@ -39,11 +39,15 @@ const renderTabBar = (props: BottomTabBarProps) => <TabBar {...props} />;
 
 /** Panel, Tasks, Schedule, Calendar and Config behind the web's mobile bottom bar. */
 function TabsNavigator() {
+  const { width } = useWindowDimensions();
   return (
     <Tabs.Navigator
       initialRouteName="Panel"
       tabBar={renderTabBar}
-      screenOptions={{ headerShown: false }}
+      screenOptions={{
+        headerShown: false,
+        tabBarPosition: width >= RAIL_MIN_WIDTH ? 'left' : 'bottom',
+      }}
     >
       <Tabs.Screen name="Panel" component={PanelScreen} />
       <Tabs.Screen name="Tasks" component={TasksScreen} />

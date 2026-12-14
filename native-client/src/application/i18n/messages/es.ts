@@ -77,6 +77,7 @@ export const es = {
   tasksEmptyHint: 'Escribe arriba para agregar tu primera tarea.',
   tasksNoMatch: 'Ninguna tarea coincide con este filtro.',
   tasksAll: 'Todas',
+  tasksAllLists: 'Todas las listas',
   tasksPending: 'Pendientes',
   tasksInProgress: 'En progreso',
   tasksCompleted: 'Completadas',

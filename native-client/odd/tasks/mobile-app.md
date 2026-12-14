@@ -38,7 +38,7 @@ ask-on-risk. Branch per work unit group; push, PR and merge stay with the user.
 - [ ] M6 Local reminders (notifications) for due dates, offline-capable.
 - [x] M9 Schedule tab (classes) on the local `class_sessions` repository, following the web Schedule screen.
 - [x] M10 Calendar tab (events) on the local `events` repository, following the web Calendar screen.
-- [ ] M7 Hardening: offline end-to-end scenarios on the emulator, accessibility pass, error and empty states. Also from the M1 review (non-blocking): the release build type is signed with the debug keystore (template default), so add a real release signing config read from untracked properties and make release fail without it; test dark mode in the App smoke test.
+- [ ] M7 Hardening: offline end-to-end scenarios on the emulator, accessibility pass, error and empty states. Also from the M1 review (non-blocking): release signing now reads untracked `android/keystore.properties` and falls back to the debug key with a warning (decision 2026-12-13: a hard failure would block installing on the owner's phone); still to do: create the real keystore; test dark mode in the App smoke test.
 - [ ] M8 Plan (no code) the Linux and Windows desktop clients with Tauri after the mobile app: offline is mandatory, so decide local storage and sync engine, how much of `domain`/`application` is shared (shared package or monorepo), and where the project lives (likely the `planner/web` repo). Linux builds natively; Windows NSIS installers can be cross-built with `cargo-xwin` (needs `rustup` and the `x86_64-pc-windows-msvc` target; `.msi` only on Windows).
 
 ## Acceptance criteria

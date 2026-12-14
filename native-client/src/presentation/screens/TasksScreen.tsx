@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Frame } from '../components/atoms/Screen';
 import { ColorDot } from '../components/atoms/ColorDot';
 import { InlineMessage } from '../components/atoms/InlineMessage';
@@ -27,6 +28,11 @@ import {
 } from '../plannerContext';
 import type { StatusFilter } from '@/application/planner/PlannerQueries';
 
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row' },
+  cell: { flex: 1 },
+});
+
 /** Time-dependent text (due, overdue, time left) is refreshed this often. */
 const REFRESH_MS = 30_000;
 
@@ -42,6 +48,9 @@ const COMPLETED_MODE: Record<StatusFilter, CompletedMode> = {
 export function TasksScreen({ navigation }: TabScreenProps<'Tasks'>) {
   const i18n = useI18n();
   const { t } = i18n;
+  const { width, height } = useWindowDimensions();
+  // Rotated phones have little height: drop the title and share one row.
+  const landscape = width > height && height < 480;
   const planner = usePlanner();
   const [status, setStatus] = useState<StatusFilter>('all');
   const [pickedList, setPickedList] = useState<string | undefined>(undefined);
@@ -92,7 +101,11 @@ export function TasksScreen({ navigation }: TabScreenProps<'Tasks'>) {
     { value: 'overdue', label: t('dashboardOverdue') },
   ];
   const listOptions: ChipOption<string>[] = [
-    { value: '', label: t('tasksAll'), leading: <ColorDot color={null} /> },
+    {
+      value: '',
+      label: t('tasksAllLists'),
+      leading: <ColorDot color={null} />,
+    },
     ...lists.map(({ list }) => ({
       value: list.id,
       label: list.name,
@@ -102,26 +115,32 @@ export function TasksScreen({ navigation }: TabScreenProps<'Tasks'>) {
 
   const header = (
     <>
-      <ScreenHeader title={t('tasksTitle')} />
+      <ScreenHeader title={t('tasksTitle')} titleHidden={landscape} />
       <QuickAddField label={t('taskQuickAdd')} onSubmit={addTask} />
       <Announcement notice={notice} />
-      <FilterChips
-        label={t('tasksFilterStatus')}
-        options={statusOptions}
-        value={status}
-        onChange={next => {
-          setStatus(next);
-          setCompletedExpanded(false);
-        }}
-      />
-      {lists.length > 0 ? (
-        <FilterChips
-          label={t('tasksFilterList')}
-          options={listOptions}
-          value={listId ?? ''}
-          onChange={next => setPickedList(next === '' ? undefined : next)}
-        />
-      ) : null}
+      <View style={landscape ? styles.row : undefined}>
+        <View style={landscape ? styles.cell : undefined}>
+          <FilterChips
+            label={t('tasksFilterStatus')}
+            options={statusOptions}
+            value={status}
+            onChange={next => {
+              setStatus(next);
+              setCompletedExpanded(false);
+            }}
+          />
+        </View>
+        {lists.length > 0 ? (
+          <View style={landscape ? styles.cell : undefined}>
+            <FilterChips
+              label={t('tasksFilterList')}
+              options={listOptions}
+              value={listId ?? ''}
+              onChange={next => setPickedList(next === '' ? undefined : next)}
+            />
+          </View>
+        ) : null}
+      </View>
       {sections.status === 'error' && !data ? (
         <InlineMessage kind="error" message={t('tasksLoadError')} />
       ) : null}
