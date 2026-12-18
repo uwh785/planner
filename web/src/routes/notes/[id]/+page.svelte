@@ -1,5 +1,5 @@
 <script>
-  import { onDestroy } from 'svelte';
+  import { onDestroy, untrack } from 'svelte';
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
   import { api } from '$lib/api.svelte.js';
@@ -24,19 +24,28 @@
   let dirty = false;
   let timer = null;
   let saving = null;
-
   const parentOptions = $derived(note ? pickerRows(N.items, note.note_id) : []);
 
+  // A save that did not go through, kept so Retry (or leaving) tries it again.
+  let failed = null;
+
+  // Only the id starts a load; what load reads and writes must not re-run it.
   $effect(() => {
-    load(id);
+    const next = id;
+    untrack(() => load(next));
   });
 
   async function load(noteId) {
-    // Save what is open before showing another page.
-    await flush();
+    // Take what is pending off the screen's state at once: the inputs belong
+    // to the next page from here on, and typing into them must not reach this one.
+    clearTimeout(timer);
+    const leaving = dirty && note ? { id: note.note_id, payload: { title, body, parent_id: parentId } } : null;
+    dirty = false;
     note = null;
     confirmingDelete = false;
     status = 'loading';
+    if (saving) await saving;
+    if (leaving) await persist(leaving.id, leaving.payload);
     try {
       const loaded = await api(`/api/notes/${noteId}`);
       if (noteId !== id) return;
@@ -44,7 +53,7 @@
       title = loaded.title;
       body = loaded.body;
       parentId = loaded.parent_id ?? null;
-      status = 'saved';
+      status = failed ? 'error' : 'saved';
     } catch (e) {
       if (noteId !== id) return;
       status = e.status === 404 ? 'missing' : 'loadError';
@@ -58,36 +67,44 @@
     timer = setTimeout(flush, SAVE_DELAY_MS);
   }
 
-  // flush saves pending changes now. A failed save keeps the changes marked as
-  // pending, so the next edit, the Retry button or leaving the page tries again.
+  // persist saves one page's fields and reports whether it went through.
+  function persist(target, payload) {
+    saving = (async () => {
+      try {
+        await saveNote(target, payload);
+        if (failed?.id === target) failed = null;
+        return true;
+      } catch (e) {
+        failed = { id: target, payload };
+        errorKey = noteErrorKey(e.status);
+        status = 'error';
+        return false;
+      } finally {
+        saving = null;
+      }
+    })();
+    return saving;
+  }
+
+  // flush saves pending changes now. A failed save stays pending, so the Retry
+  // button, the next edit or leaving the page tries again.
   async function flush() {
     clearTimeout(timer);
     if (saving) await saving;
+    if (failed && !(await persist(failed.id, failed.payload))) return;
     if (!dirty || !note) return;
     const target = note.note_id;
     const payload = { title, body, parent_id: parentId };
     dirty = false;
     status = 'saving';
-    saving = (async () => {
-      try {
-        await saveNote(target, payload);
-        if (note?.note_id === target && !dirty) status = 'saved';
-      } catch (e) {
-        dirty = true;
-        if (note?.note_id === target) {
-          errorKey = noteErrorKey(e.status);
-          status = 'error';
-        }
-      } finally {
-        saving = null;
-      }
-    })();
-    await saving;
+    const ok = await persist(target, payload);
+    if (ok && note?.note_id === target && !dirty) status = 'saved';
   }
 
   async function confirmDelete() {
     const target = note.note_id;
     dirty = false;
+    failed = null;
     clearTimeout(timer);
     try {
       await removeNote(target);

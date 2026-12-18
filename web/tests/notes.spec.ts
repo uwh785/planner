@@ -32,6 +32,8 @@ test('notes: create, write, reload, subpage, delete', async ({ page, request }) 
 
   // A subpage nests under it and the tree expands to show it.
   await page.getByRole('button', { name: 'Nueva subpágina' }).first().click();
+  // Wait for the blank page to open: typing earlier would land on the parent.
+  await expect(page.getByRole('textbox', { name: 'Sin título' })).toHaveValue('');
   await page.getByRole('textbox', { name: 'Sin título' }).fill('ia');
   await expect(page.getByRole('status')).toHaveText(/Guardado/);
   await expect(page.locator('.row')).toHaveCount(2);
