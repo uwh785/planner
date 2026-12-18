@@ -217,6 +217,20 @@ func main() {
 		// revoked_at it tells a rotated token (retry grace window) from one killed
 		// by logout or reuse detection.
 		`ALTER TABLE refresh_tokens ADD COLUMN IF NOT EXISTS rotated_at BIGINT`,
+		// Notes: pages of text in a tree. parent_id has no foreign key on purpose:
+		// offline pushes may deliver a child before its parent, or after another
+		// device deleted the parent.
+		`CREATE TABLE IF NOT EXISTS notes (
+			user_id    TEXT NOT NULL REFERENCES app_users(user_id),
+			note_id    TEXT PRIMARY KEY,
+			parent_id  TEXT,
+			title      TEXT NOT NULL DEFAULT '',
+			body       TEXT NOT NULL DEFAULT '',
+			created_at BIGINT NOT NULL,
+			updated_at BIGINT NOT NULL,
+			deleted    INT NOT NULL DEFAULT 0
+		)`,
+		`CREATE INDEX IF NOT EXISTS idx_notes_user_updated ON notes(user_id, updated_at)`,
 	}
 
 	for i, m := range migrations {

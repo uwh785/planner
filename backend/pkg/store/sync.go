@@ -202,6 +202,7 @@ const (
 	EntityTaskTag Entity = "task_tag"
 	EntityClass   Entity = "class"
 	EntityEvent   Entity = "event"
+	EntityNote    Entity = "note"
 )
 
 // entityKeys maps each entity with a single-column ID to its table and ID
@@ -213,6 +214,7 @@ var entityKeys = map[Entity][2]string{
 	EntityTag:     {"tags", "tag_id"},
 	EntityClass:   {"class_sessions", "class_id"},
 	EntityEvent:   {"events", "event_id"},
+	EntityNote:    {"notes", "note_id"},
 }
 
 // RowState is how an ID looks from one user's point of view.
