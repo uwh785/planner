@@ -176,31 +176,38 @@ export class EntityStore<T extends SyncMeta, R extends object> {
   }
 
   delete(id: string, hooks: DeleteHooks<T> = {}): Promise<boolean> {
-    return this.db.transaction(async tx => {
-      const current = await this.findIn(tx, id);
-      if (current === null) {
-        return false;
-      }
-      await hooks.before?.(tx, current);
-      const outcome = await this.outbox.delete(
-        tx,
-        this.def.entity,
-        id,
-        this.def.deletePayload(current),
+    return this.db.transaction(tx => this.deleteIn(tx, id, hooks));
+  }
+
+  /** Same as delete, inside a transaction the caller already holds. */
+  async deleteIn(
+    tx: SqlDatabase,
+    id: string,
+    hooks: DeleteHooks<T> = {},
+  ): Promise<boolean> {
+    const current = await this.findIn(tx, id);
+    if (current === null) {
+      return false;
+    }
+    await hooks.before?.(tx, current);
+    const outcome = await this.outbox.delete(
+      tx,
+      this.def.entity,
+      id,
+      this.def.deletePayload(current),
+    );
+    if (outcome === 'dropped') {
+      await tx.execute(
+        `DELETE FROM ${this.def.table} WHERE ${this.def.idColumn} = ?`,
+        [id],
       );
-      if (outcome === 'dropped') {
-        await tx.execute(
-          `DELETE FROM ${this.def.table} WHERE ${this.def.idColumn} = ?`,
-          [id],
-        );
-      } else {
-        await tx.execute(
-          `UPDATE ${this.def.table} SET deleted = 1, updated_at = ? WHERE ${this.def.idColumn} = ?`,
-          [this.clock.now(), id],
-        );
-      }
-      await hooks.after?.(tx, current, outcome === 'dropped');
-      return true;
-    });
+    } else {
+      await tx.execute(
+        `UPDATE ${this.def.table} SET deleted = 1, updated_at = ? WHERE ${this.def.idColumn} = ?`,
+        [this.clock.now(), id],
+      );
+    }
+    await hooks.after?.(tx, current, outcome === 'dropped');
+    return true;
   }
 }

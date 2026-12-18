@@ -49,8 +49,25 @@ export class NoteSqlRepository implements NoteRepository {
     return this.store.update(id, current => merge(current, patch));
   }
 
+  /** Deletes the page and every page below it, in one transaction. */
   delete(id: string) {
-    return this.store.delete(id);
+    return this.store.delete(id, {
+      before: async (tx, root) => {
+        // UNION (not UNION ALL) drops repeats, so a parent cycle ends the walk.
+        const below = await tx.query<{ id: string }>(
+          `WITH RECURSIVE below(id) AS (
+             SELECT note_id FROM notes WHERE parent_id = ? AND deleted = 0
+             UNION
+             SELECT n.note_id FROM notes n JOIN below ON n.parent_id = below.id
+             WHERE n.deleted = 0
+           ) SELECT id FROM below WHERE id <> ? ORDER BY id`,
+          [root.id, root.id],
+        );
+        for (const { id: childId } of below) {
+          await this.store.deleteIn(tx, childId);
+        }
+      },
+    });
   }
 
   get(id: string) {

@@ -89,3 +89,45 @@ describe('notes', () => {
     expect((await w.notes.create({})).id).toMatch(ID_SHAPE);
   });
 });
+
+describe('deleting a page', () => {
+  it('drops pages the server never saw, with their entries', async () => {
+    const a = await w.notes.create({});
+    const a1 = await w.notes.create({ parentId: a.id });
+    await w.notes.create({ parentId: a1.id });
+    await w.notes.create({ parentId: a.id });
+    expect(await w.notes.delete(a.id)).toBe(true);
+    expect(await w.notes.list()).toEqual([]);
+    expect(await outboxSummary(w.db)).toEqual([]);
+    expect(await w.db.query('SELECT * FROM notes')).toEqual([]);
+  });
+
+  it('tombstones synced pages and queues one delete each', async () => {
+    const a = await w.notes.create({});
+    const a1 = await w.notes.create({ parentId: a.id });
+    const other = await w.notes.create({});
+    await w.db.execute('DELETE FROM outbox');
+    w.clock.tick();
+    await w.notes.delete(a.id);
+    expect((await w.notes.list()).map(x => x.id)).toEqual([other.id]);
+    expect((await outboxSummary(w.db)).sort()).toEqual(
+      [`note:delete:${a.id}`, `note:delete:${a1.id}`].sort(),
+    );
+    const rows = await w.db.query<{ deleted: number }>(
+      'SELECT deleted FROM notes WHERE note_id IN (?, ?)',
+      [a.id, a1.id],
+    );
+    expect(rows.map(r => r.deleted)).toEqual([1, 1]);
+  });
+
+  it('does not loop on a parent cycle in local data', async () => {
+    const a = await w.notes.create({});
+    const b = await w.notes.create({ parentId: a.id });
+    await w.db.execute('UPDATE notes SET parent_id = ? WHERE note_id = ?', [
+      b.id,
+      a.id,
+    ]);
+    expect(await w.notes.delete(a.id)).toBe(true);
+    expect(await w.notes.list()).toEqual([]);
+  });
+});
