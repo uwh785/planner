@@ -122,7 +122,7 @@ describe('the engine pushing a completion', () => {
 
   it('clears a complete the server refuses as a conflict instead of parking it', async () => {
     const task = await w.tasks.create({ title: 'a' });
-    await w.outbox.markSent((await w.outbox.peekPending(9)).map(e => e.id));
+    await w.outbox.markSent(await w.outbox.peekPending(9));
     await w.tasks.complete(task.id, 4_321);
     server.rule = c =>
       c.op === 'complete'
@@ -140,7 +140,7 @@ describe('the engine pushing a completion', () => {
 
   it('keeps a complete pending while the server says not_found, then parks it as blocked', async () => {
     const task = await w.tasks.create({ title: 'a' });
-    await w.outbox.markSent((await w.outbox.peekPending(9)).map(e => e.id));
+    await w.outbox.markSent(await w.outbox.peekPending(9));
     await w.tasks.complete(task.id, 4_321);
     server.rule = c =>
       c.op === 'complete'

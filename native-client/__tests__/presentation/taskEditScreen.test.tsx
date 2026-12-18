@@ -33,9 +33,7 @@ async function openEdit(
 ) {
   env = await renderSignedIn();
   const task = await env.world.tasks.create({ title, ...patch });
-  await env.world.outbox.markSent(
-    (await env.world.outbox.peekPending(9)).map(e => e.id),
-  );
+  await env.world.outbox.markSent(await env.world.outbox.peekPending(9));
   fireEvent.press(await screen.findByRole('tab', { name: 'Tasks' }));
   fireEvent.press(
     await screen.findByRole('button', { name: new RegExp(`^${title}`) }),

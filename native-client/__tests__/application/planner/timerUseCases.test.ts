@@ -22,7 +22,7 @@ const said = (): string | undefined => {
 };
 const known = async (patch: Record<string, unknown> = {}) => {
   const task = await w.tasks.create({ title: 'Write', ...patch });
-  await w.outbox.markSent((await w.outbox.peekPending(9)).map(e => e.id));
+  await w.outbox.markSent(await w.outbox.peekPending(9));
   return task;
 };
 

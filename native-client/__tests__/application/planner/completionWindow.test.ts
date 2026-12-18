@@ -33,7 +33,7 @@ describe('the undo window', () => {
 
   it('shows the task as completing but writes nothing yet', async () => {
     const t = await w.tasks.create({ title: 'a' });
-    await w.outbox.markSent((await w.outbox.peekPending(9)).map(e => e.id));
+    await w.outbox.markSent(await w.outbox.peekPending(9));
     completion().begin(t);
     expect(completion().has(t.id)).toBe(true);
     expect([...completion().getSnapshot()]).toEqual([t.id]);
@@ -45,7 +45,7 @@ describe('the undo window', () => {
 
   it('completes and queues the push when the window elapses, stamped with the tap time', async () => {
     const t = await w.tasks.create({ title: 'a' });
-    await w.outbox.markSent((await w.outbox.peekPending(9)).map(e => e.id));
+    await w.outbox.markSent(await w.outbox.peekPending(9));
     const tapped = w.clock.now();
     completion().begin(t);
     w.timer.advance(COMPLETION_WINDOW_MS);
@@ -61,7 +61,7 @@ describe('the undo window', () => {
 
   it('undo cancels it: nothing is written, no entry is queued', async () => {
     const t = await w.tasks.create({ title: 'a' });
-    await w.outbox.markSent((await w.outbox.peekPending(9)).map(e => e.id));
+    await w.outbox.markSent(await w.outbox.peekPending(9));
     completion().begin(t);
     w.timer.advance(2_000);
     completion().undo(t.id);
@@ -238,7 +238,7 @@ describe('flushing the window', () => {
 
   it('a flush racing the elapsing timer completes once', async () => {
     const t = await w.tasks.create({ title: 'a' });
-    await w.outbox.markSent((await w.outbox.peekPending(9)).map(e => e.id));
+    await w.outbox.markSent(await w.outbox.peekPending(9));
     completion().begin(t);
     const flushing = completion().flush();
     w.timer.advance(COMPLETION_WINDOW_MS);

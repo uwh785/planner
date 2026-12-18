@@ -70,8 +70,12 @@ export interface OutboxEntry {
 export interface OutboxRepository {
   /** Pending entries only, oldest first. */
   peekPending(limit: number): Promise<OutboxEntry[]>;
-  /** The server accepted these entries; they leave the queue. */
-  markSent(ids: readonly number[]): Promise<void>;
+  /**
+   * The server accepted these entries as they were read. An entry whose
+   * payload changed since (an edit coalesced into it while the request was in
+   * flight) stays pending as an update, so that edit is still pushed.
+   */
+  markSent(entries: readonly OutboxEntry[]): Promise<void>;
   /** Keeps the entry pending, counting the attempt and remembering why. */
   recordAttempt(id: number, error: string): Promise<void>;
   /** Stops pushing the entry until `retryParked`; remembers the server message. */

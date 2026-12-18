@@ -176,13 +176,13 @@ export class SyncEngine {
   ): Promise<string | null> {
     const { outbox, log } = this.deps;
     const outcomes = classifyResults(batch, body);
-    const sent: number[] = [];
+    const sent: OutboxEntry[] = [];
     let retryError: string | null = null;
     let parked = 0;
     for (const [i, entry] of batch.entries()) {
       const outcome = outcomes[i]!;
       if (outcome.kind === 'sent') {
-        sent.push(entry.id);
+        sent.push(entry);
       }
     }
     // After the response, never before: a crash here means a harmless replay.

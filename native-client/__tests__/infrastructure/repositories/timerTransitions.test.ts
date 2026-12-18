@@ -15,7 +15,7 @@ afterEach(() => w.db.close());
 
 const pushAll = async () => {
   const pending = await w.outbox.peekPending(100);
-  await w.outbox.markSent(pending.map(e => e.id));
+  await w.outbox.markSent(pending);
 };
 const known = async (patch: Record<string, unknown> = {}) => {
   const task = await w.tasks.create({ title: 'a', ...patch });
@@ -367,7 +367,7 @@ describe('a pull around a task with pending transitions', () => {
     await w.tasks.start(task.id, 1_000);
     await w.tasks.pause(task.id, 2_000);
     const [first] = await w.outbox.peekPending(1);
-    await w.outbox.markSent([first!.id]);
+    await w.outbox.markSent([first!]);
     const result = await w.remoteChanges.applyRemoteChanges(
       pull(task.id, { status: 'in_progress', started_at: 1_000 }),
     );

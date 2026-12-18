@@ -26,7 +26,7 @@ describe('row and outbox entry commit together', () => {
 
   it('rolls an update back when the outbox write fails', async () => {
     const task = await w.tasks.create({ title: 'a' });
-    await w.outbox.markSent((await w.outbox.peekPending(10)).map(e => e.id));
+    await w.outbox.markSent(await w.outbox.peekPending(10));
     await breakOutbox();
     await expect(w.tasks.update(task.id, { title: 'b' })).rejects.toThrow(
       /outbox down/,
@@ -36,7 +36,7 @@ describe('row and outbox entry commit together', () => {
 
   it('rolls a delete back when the tombstone entry cannot be queued', async () => {
     const task = await w.tasks.create({ title: 'a' });
-    await w.outbox.markSent((await w.outbox.peekPending(10)).map(e => e.id));
+    await w.outbox.markSent(await w.outbox.peekPending(10));
     await breakOutbox();
     await expect(w.tasks.delete(task.id)).rejects.toThrow(/outbox down/);
     expect(await w.tasks.get(task.id)).not.toBeNull();
@@ -45,7 +45,7 @@ describe('row and outbox entry commit together', () => {
   it('rolls back a list delete and its task detaching as a unit', async () => {
     const list = await w.taskLists.create({ name: 'L' });
     const task = await w.tasks.create({ title: 'a', listId: list.id });
-    await w.outbox.markSent((await w.outbox.peekPending(10)).map(e => e.id));
+    await w.outbox.markSent(await w.outbox.peekPending(10));
     await breakOutbox();
     await expect(w.taskLists.delete(list.id)).rejects.toThrow(/outbox down/);
     expect((await w.tasks.get(task.id))!.listId).toBe(list.id);
@@ -55,7 +55,7 @@ describe('row and outbox entry commit together', () => {
   it('rolls a task_tag add back too', async () => {
     const task = await w.tasks.create({ title: 'a' });
     const tag = await w.tags.create({ name: 't' });
-    await w.outbox.markSent((await w.outbox.peekPending(10)).map(e => e.id));
+    await w.outbox.markSent(await w.outbox.peekPending(10));
     await breakOutbox();
     await expect(w.tags.addToTask(task.id, tag.id)).rejects.toThrow(
       /outbox down/,

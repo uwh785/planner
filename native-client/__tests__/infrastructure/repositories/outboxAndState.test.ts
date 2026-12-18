@@ -33,7 +33,7 @@ describe('OutboxRepository', () => {
     await w.tasks.create({ title: 'b' });
     const [first] = await w.outbox.peekPending(1);
     expect(await w.outbox.pendingCount()).toBe(2);
-    await w.outbox.markSent([first!.id]);
+    await w.outbox.markSent([first!]);
     expect(await w.outbox.pendingCount()).toBe(1);
     await w.outbox.markSent([]);
     expect(await w.outbox.pendingCount()).toBe(1);
@@ -78,5 +78,24 @@ describe('SyncStateRepository', () => {
     await w.syncState.setLastSyncAt(789);
     expect(await w.syncState.getCursor()).toBe(456);
     expect(await w.syncState.getLastSyncAt()).toBe(789);
+  });
+});
+
+describe('markSent when the entry was edited meanwhile', () => {
+  it('removes an unchanged entry', async () => {
+    await w.notes.create({ title: 'a' });
+    await w.outbox.markSent(await w.outbox.peekPending(9));
+    expect(await outboxRows(w.db)).toEqual([]);
+  });
+
+  it('keeps an entry whose payload changed after it was read, as an update', async () => {
+    const note = await w.notes.create({ title: 'a' });
+    const read = await w.outbox.peekPending(9); // the push reads P1 ...
+    await w.notes.update(note.id, { title: 'a b' }); // ... autosave writes P2
+    await w.outbox.markSent(read); // ... the server accepted P1
+    const rows = await outboxRows(w.db);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ status: 'pending', origin: 'update' });
+    expect(JSON.parse(rows[0]!.payload).title).toBe('a b');
   });
 });

@@ -4,7 +4,10 @@ import {
   SessionExpiredError,
   SignedOutError,
 } from '@/application/auth/errors';
-import type { OutboxRepository } from '@/application/ports/OutboxRepository';
+import type {
+  OutboxEntry,
+  OutboxRepository,
+} from '@/application/ports/OutboxRepository';
 import { SyncEngine } from '@/application/sync/SyncEngine';
 import { FakeSyncServer } from '../../helpers/fakeSyncServer';
 import {
@@ -77,7 +80,7 @@ describe('push', () => {
     const task = await w.tasks.create({ title: 'T' });
     const tag = await w.tags.create({ name: 'g' });
     await w.tags.addToTask(task.id, tag.id);
-    await w.outbox.markSent((await w.outbox.peekPending(9)).map(e => e.id));
+    await w.outbox.markSent(await w.outbox.peekPending(9));
     await w.tags.removeFromTask(task.id, tag.id);
 
     await makeEngine().sync();
@@ -117,7 +120,7 @@ describe('push', () => {
 
   it('treats not_found on a delete as already gone', async () => {
     const task = await w.tasks.create({ title: 'a' });
-    await w.outbox.markSent((await w.outbox.peekPending(1)).map(e => e.id));
+    await w.outbox.markSent(await w.outbox.peekPending(1));
     await w.tasks.delete(task.id);
     server.rule = () => ({ status: 'not_found', http_status: 404 });
     await makeEngine().sync();
@@ -347,12 +350,12 @@ describe('crash and replay safety', () => {
     let failRemoval = true;
     const flaky: OutboxRepository = Object.create(w.outbox, {
       markSent: {
-        value: async (entryIds: readonly number[]) => {
+        value: async (sent: readonly OutboxEntry[]) => {
           if (failRemoval) {
             failRemoval = false;
             throw new Error('app died before removing the entries');
           }
-          return w.outbox.markSent(entryIds);
+          return w.outbox.markSent(sent);
         },
       },
     });

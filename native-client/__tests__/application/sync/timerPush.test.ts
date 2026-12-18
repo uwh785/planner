@@ -99,7 +99,7 @@ describe('the engine pushing timer transitions', () => {
     });
   const known = async (patch: Record<string, unknown> = {}) => {
     const task = await w.tasks.create({ title: 'a', ...patch });
-    await w.outbox.markSent((await w.outbox.peekPending(9)).map(e => e.id));
+    await w.outbox.markSent(await w.outbox.peekPending(9));
     return task;
   };
   const refuse = (op: string, status: string, error: string) => {

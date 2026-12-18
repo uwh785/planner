@@ -159,7 +159,7 @@ it('never puts server-managed or local-only keys in a body', async () => {
 
 it('delete bodies carry exactly the parents the backend needs', async () => {
   const { list, task, tag } = await buildEverything();
-  await w.outbox.markSent((await w.outbox.peekPending(100)).map(e => e.id));
+  await w.outbox.markSent(await w.outbox.peekPending(100));
   const sub = (await w.subtasks.listByTask(task.id))[0]!;
   const cls = (await w.classSessions.list())[0]!;
   const ev = (await w.events.list())[0]!;

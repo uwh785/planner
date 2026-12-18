@@ -34,9 +34,7 @@ async function seed(
     durationMs: 2 * HOUR,
     ...patch,
   });
-  await env.world.outbox.markSent(
-    (await env.world.outbox.peekPending(99)).map(e => e.id),
-  );
+  await env.world.outbox.markSent(await env.world.outbox.peekPending(99));
   return task;
 }
 

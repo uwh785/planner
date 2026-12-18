@@ -20,8 +20,7 @@ const said = (): string | undefined => {
     ? translate('en', notice.message.key, notice.message.params)
     : undefined;
 };
-const pushAll = async () =>
-  w.outbox.markSent((await w.outbox.peekPending(100)).map(e => e.id));
+const pushAll = async () => w.outbox.markSent(await w.outbox.peekPending(100));
 const titles = async (taskId: string) =>
   (await w.subtasks.listByTask(taskId)).map(s => s.title);
 

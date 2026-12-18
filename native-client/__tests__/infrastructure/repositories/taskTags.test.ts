@@ -15,7 +15,7 @@ beforeEach(async () => {
   taskId = (await w.tasks.create({ title: 't' })).id;
   tagId = (await w.tags.create({ name: 'g' })).id;
   const pending = await w.outbox.peekPending(10);
-  await w.outbox.markSent(pending.map(e => e.id));
+  await w.outbox.markSent(pending);
 });
 afterEach(() => w.db.close());
 
@@ -57,7 +57,7 @@ it('add then remove before any push drops both and the row', async () => {
 
 it('removing a pushed link keeps a tombstone and queues a delete with ids in the body', async () => {
   await w.tags.addToTask(taskId, tagId);
-  await w.outbox.markSent((await w.outbox.peekPending(10)).map(e => e.id));
+  await w.outbox.markSent(await w.outbox.peekPending(10));
   w.clock.tick();
   await w.tags.removeFromTask(taskId, tagId);
   const [entry] = await outboxRows(w.db);
@@ -78,7 +78,7 @@ it('removing a pushed link keeps a tombstone and queues a delete with ids in the
 
 it('adding after a local tombstone resurrects the link and replaces the pending delete', async () => {
   await w.tags.addToTask(taskId, tagId);
-  await w.outbox.markSent((await w.outbox.peekPending(10)).map(e => e.id));
+  await w.outbox.markSent(await w.outbox.peekPending(10));
   await w.tags.removeFromTask(taskId, tagId);
   w.clock.tick();
   await w.tags.addToTask(taskId, tagId);
@@ -107,7 +107,7 @@ it('refuses links to a task or tag that does not exist locally', async () => {
 
 it('hides links whose tag is tombstoned', async () => {
   await w.tags.addToTask(taskId, tagId);
-  await w.outbox.markSent((await w.outbox.peekPending(10)).map(e => e.id));
+  await w.outbox.markSent(await w.outbox.peekPending(10));
   await w.tags.delete(tagId);
   expect(await w.tags.tagsForTask(taskId)).toEqual([]);
 });

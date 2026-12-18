@@ -120,7 +120,7 @@ describe('coalescing with parked entries', () => {
 
   it('deleting a known entity with a parked update replaces it by one pending delete', async () => {
     const task = await w.tasks.create({ title: 'one' });
-    await w.outbox.markSent([await firstId()]);
+    await w.outbox.markSent((await w.outbox.peekPending(1)).slice(0, 1));
     await w.tasks.update(task.id, { title: 'two' });
     await w.outbox.park(await firstId(), 'rejected', 'conflict');
 
@@ -134,7 +134,7 @@ describe('coalescing with parked entries', () => {
     const task = await w.tasks.create({ title: 't' });
     const tag = await w.tags.create({ name: 'g' });
     await w.tags.addToTask(task.id, tag.id);
-    await w.outbox.markSent((await w.outbox.peekPending(10)).map(e => e.id));
+    await w.outbox.markSent(await w.outbox.peekPending(10));
     await w.tags.removeFromTask(task.id, tag.id);
     await w.outbox.park(await firstId(), 'rejected', 'x');
 

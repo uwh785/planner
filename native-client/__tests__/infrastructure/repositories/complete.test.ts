@@ -15,7 +15,7 @@ afterEach(() => w.db.close());
 
 const pushAll = async () => {
   const pending = await w.outbox.peekPending(100);
-  await w.outbox.markSent(pending.map(e => e.id));
+  await w.outbox.markSent(pending);
 };
 
 describe('TaskRepository.complete', () => {

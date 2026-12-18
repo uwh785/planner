@@ -15,7 +15,7 @@ afterEach(() => w.db.close());
 /** Simulates a successful push: the server now knows every pending entry. */
 const pushAll = async () => {
   const pending = await w.outbox.peekPending(100);
-  await w.outbox.markSent(pending.map(e => e.id));
+  await w.outbox.markSent(pending);
 };
 
 describe('upsert coalescing', () => {

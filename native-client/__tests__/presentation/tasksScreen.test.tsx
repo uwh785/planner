@@ -243,9 +243,7 @@ describe('tasks tab', () => {
   it('Start and Pause on the cards write the timer transitions', async () => {
     const env = await renderSignedIn();
     const task = await env.world.tasks.create({ title: 'Timed' });
-    await env.world.outbox.markSent(
-      (await env.world.outbox.peekPending(9)).map(e => e.id),
-    );
+    await env.world.outbox.markSent(await env.world.outbox.peekPending(9));
     await openTasks();
     const tapped = env.world.clock.now();
     fireEvent.press(await screen.findByRole('button', { name: 'Start Timed' }));
@@ -475,9 +473,7 @@ describe('completing', () => {
   async function withTask() {
     const env = await renderSignedIn();
     await env.world.tasks.create({ title: 'Call Ann' });
-    await env.world.outbox.markSent(
-      (await env.world.outbox.peekPending(9)).map(e => e.id),
-    );
+    await env.world.outbox.markSent(await env.world.outbox.peekPending(9));
     await openTasks();
     await card('Call Ann');
     return env;

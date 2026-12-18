@@ -51,13 +51,22 @@ export class OutboxSqlRepository implements OutboxRepository {
     return rows.map(toEntry);
   }
 
-  async markSent(ids: readonly number[]): Promise<void> {
-    if (ids.length === 0) {
+  async markSent(entries: readonly OutboxEntry[]): Promise<void> {
+    if (entries.length === 0) {
       return;
     }
     await this.db.transaction(async tx => {
-      for (const id of ids) {
-        await tx.execute('DELETE FROM outbox WHERE id = ?', [id]);
+      for (const entry of entries) {
+        await tx.execute('DELETE FROM outbox WHERE id = ? AND payload = ?', [
+          entry.id,
+          JSON.stringify(entry.payload),
+        ]);
+        // Still here: edited in flight. The server has the row now, so it is
+        // no longer a create (a later delete must reach the server).
+        await tx.execute(
+          "UPDATE outbox SET origin = 'update' WHERE id = ? AND origin = 'create'",
+          [entry.id],
+        );
       }
     });
   }
