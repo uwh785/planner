@@ -63,3 +63,4 @@ tmp/
 # Tauri
 **/src-tauri/target/
 **/src-tauri/gen/
+desktop/dist/
