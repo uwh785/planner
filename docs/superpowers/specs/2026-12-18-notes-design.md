@@ -35,10 +35,10 @@ A) Texto con Markdown por página (elegido, 2026-12-18). B) Editor de bloques: e
 **Entidad `note`**: `note_id` (lo genera el cliente), `parent_id` (nulo en la raíz), `title`, `body` (Markdown), `created_at`, `updated_at`, `deleted`. Orden en el árbol: por fecha de creación.
 
 **Reglas**
-- Título hasta 200 caracteres, cuerpo hasta 20 000 (validación en el backend, como `ValidateEvent`).
+- Título hasta 200 caracteres (puede estar vacío: se muestra "Sin título"), cuerpo hasta 20 000. Se cuentan caracteres, no bytes. Validación en el backend, como `ValidateEvent`.
 - Borrar una página borra sus subpáginas (todas con tombstone, para que la sincronización las propague).
 - Una página cuyo padre no existe o fue borrado se muestra en la raíz.
-- Mover una página: el padre elegido no puede ser ella misma ni una descendiente; el cliente lo impide y el backend rechaza `parent_id` ajeno, inexistente o igual a su propio id.
+- Mover una página: el padre elegido no puede ser ella misma ni una descendiente; el cliente lo impide. El backend solo rechaza un `parent_id` igual al propio id: no exige que el padre exista, porque en una sincronización sin conexión el hijo puede llegar antes que el padre o después de que otro dispositivo borró al padre. Si dos dispositivos mueven páginas a la vez puede formarse un ciclo; los clientes lo toleran mostrando en la raíz las páginas del ciclo.
 - Conflictos: gana la última escritura por página (`updated_at` del servidor), como el resto de entidades.
 
 **Plan Free**: `MaxNotes` en `plan.Limits`: Free 20, Pro ilimitado; cuentan todas las páginas, incluidas subpáginas. Se añade `ResourceNote` y `notes` al uso y límites que ya devuelve `GET /plan`, y a los avisos de límite (web y móvil). Además, un tope de almacenamiento por usuario, como los demás recursos (`odd/tasks/storage-caps.md`).
@@ -47,7 +47,9 @@ A) Texto con Markdown por página (elegido, 2026-12-18). B) Editor de bloques: e
 
 **Web**: ruta `/notes` y `/notes/[id]` con la barra lateral de árbol (expandir y contraer, "Nueva página", "Nueva subpágina"), título grande editable y cuerpo en un área de texto, con guardado automático. Entrada "Notas" en la navegación. En ancho estrecho, el árbol y la página pasan a ser dos pantallas.
 
-**Móvil**: tabla `notes` (migración SQLite), repositorio, outbox y aplicación de cambios remotos como el resto de entidades; pantalla de árbol con sangría y pantalla de edición con guardado local inmediato. Textos en español e inglés.
+**Lista del backend**: `GET /api/notes` devuelve el árbol sin el cuerpo (títulos y `parent_id`); `GET /api/notes/{id}` devuelve la página completa. La sincronización sí lleva el cuerpo.
+
+**Móvil**: tabla `notes` (migración SQLite), repositorio, outbox y aplicación de cambios remotos como el resto de entidades; pantalla de árbol con sangría y pantalla de edición con guardado local inmediato. Flujo observado en AppFlowy móvil (2026-12-18): la lista es un árbol con un "+" que crea una página en blanco y la abre al instante, con el título grande en negrita ("Untitled" mientras está vacío) y el teclado listo; arriba, flecha atrás y un menú "⋯". Lo copiamos así; la barra de formato sobre el teclado queda para la versión de bloques. Textos en español e inglés.
 
 ## Orden de entrega
 
