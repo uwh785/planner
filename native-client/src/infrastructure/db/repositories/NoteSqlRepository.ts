@@ -3,6 +3,7 @@ import type {
   NoteRepository,
   NewNote,
 } from '@/application/ports/repositories';
+import type { SqlDatabase } from '@/application/ports/SqlDatabase';
 import { normalizeNote, type Note } from '@/domain';
 import { noteFromRow, noteToRow } from '../mappers';
 import type { NoteRow } from '../rows';
@@ -49,10 +50,20 @@ export class NoteSqlRepository implements NoteRepository {
     return this.store.update(id, current => merge(current, patch));
   }
 
-  /** Deletes the page and every page below it, in one transaction. */
+  /**
+   * Deletes the page and every page below it, in one transaction. The server
+   * removes the subtree it knows by itself, so a synced subpage with nothing
+   * pending is only tombstoned here: a delete by id would also remove a page
+   * another device moved out of this one meanwhile. A subpage the server may
+   * not place under this page (an unsent create or edit, or a page that was
+   * never pushed) gets its own delete or is dropped.
+   */
   delete(id: string) {
     return this.store.delete(id, {
       before: async (tx, root) => {
+        const rootUnsent = (await this.pending(tx, root.id)).some(
+          e => e.origin === 'create',
+        );
         // UNION (not UNION ALL) drops repeats, so a parent cycle ends the walk.
         const below = await tx.query<{ id: string }>(
           `WITH RECURSIVE below(id) AS (
@@ -64,10 +75,25 @@ export class NoteSqlRepository implements NoteRepository {
           [root.id, root.id],
         );
         for (const { id: childId } of below) {
-          await this.store.deleteIn(tx, childId);
+          const entries = await this.pending(tx, childId);
+          if (rootUnsent || entries.length > 0) {
+            await this.store.deleteIn(tx, childId);
+          } else {
+            await tx.execute(
+              'UPDATE notes SET deleted = 1, updated_at = ? WHERE note_id = ?',
+              [this.deps.clock.now(), childId],
+            );
+          }
         }
       },
     });
+  }
+
+  private pending(tx: SqlDatabase, noteId: string) {
+    return tx.query<{ origin: string }>(
+      "SELECT origin FROM outbox WHERE entity = 'note' AND entity_id = ?",
+      [noteId],
+    );
   }
 
   get(id: string) {

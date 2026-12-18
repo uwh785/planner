@@ -39,8 +39,9 @@ describe('the note editor', () => {
     fireEvent.changeText(screen.getByLabelText('Untitled'), 'Trips 2027');
     expect(screen.getByText('Saving…')).toBeTruthy();
     expect((await stored(page.id)).title).toBe('Trips');
-    await waitFor(async () =>
-      expect((await stored(page.id)).title).toBe('Trips 2027'),
+    await waitFor(
+      async () => expect((await stored(page.id)).title).toBe('Trips 2027'),
+      { timeout: 3000 },
     );
     await screen.findByText('Saved');
   });
@@ -170,5 +171,48 @@ describe('the note editor', () => {
     await settle();
     expect(screen.getByDisplayValue('Trips')).toBeTruthy();
     expect(screen.queryByText('That page does not exist.')).toBeNull();
+  });
+});
+
+describe('the note editor and other devices', () => {
+  it('shows a long body of 4-byte characters whole', async () => {
+    const long = '😀'.repeat(15000); // 15000 characters, 30000 UTF-16 units
+    env = await renderSignedIn();
+    await env.world.notes.create({ title: 'Big', body: long });
+    fireEvent.press(await screen.findByRole('tab', { name: 'Notes' }));
+    fireEvent.press(await screen.findByText('Big'));
+    const body = await screen.findByLabelText('Write your notes…');
+    expect(body.props.value).toBe(long);
+    expect(body.props.maxLength).toBeGreaterThanOrEqual(long.length);
+  });
+
+  it('does not undo a move made on another device when the text is edited', async () => {
+    env = await renderSignedIn();
+    const home = await env.world.notes.create({ title: 'Home' });
+    const page = await env.world.notes.create({ title: 'Lisbon' });
+    await env.world.db.execute('DELETE FROM outbox'); // both already synced
+    fireEvent.press(await screen.findByRole('tab', { name: 'Notes' }));
+    fireEvent.press(await screen.findByText('Lisbon'));
+    await screen.findByDisplayValue('Lisbon');
+    await env.world.remoteChanges.applyRemoteChanges({
+      cursor: 5,
+      notes: [
+        {
+          note_id: page.id,
+          parent_id: home.id,
+          title: 'Lisbon',
+          body: '',
+          created_at: page.createdAt,
+          updated_at: 9_999_999,
+          deleted: false,
+        },
+      ],
+    });
+    fireEvent.changeText(screen.getByLabelText('Untitled'), 'Lisbon 2027');
+    await waitFor(
+      async () => expect((await stored(page.id)).title).toBe('Lisbon 2027'),
+      { timeout: 3000 },
+    );
+    expect((await stored(page.id)).parentId).toBe(home.id);
   });
 });

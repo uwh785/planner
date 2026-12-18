@@ -19,6 +19,8 @@ interface Fields {
   title: string;
   body: string;
   parentId: string | null;
+  /** The parent is sent only once the user moved the page here. */
+  moved: boolean;
 }
 
 const makeStyles = (t: Theme) => ({
@@ -85,7 +87,11 @@ export function NoteEditScreen({ navigation, route }: ScreenProps<'NoteEdit'>) {
 
   const autosave = useAutosave(fields, async current => {
     if (current !== null) {
-      await planner.notes.save(noteId, current);
+      const { moved, ...patch } = current;
+      await planner.notes.save(
+        noteId,
+        moved ? patch : { title: patch.title, body: patch.body },
+      );
     }
   });
 
@@ -99,6 +105,7 @@ export function NoteEditScreen({ navigation, route }: ScreenProps<'NoteEdit'>) {
         title: note.title,
         body: note.body,
         parentId: note.parentId,
+        moved: false,
       });
       setBlank(note.title === '' && note.body === '');
     }
@@ -197,7 +204,7 @@ export function NoteEditScreen({ navigation, route }: ScreenProps<'NoteEdit'>) {
               <RadioRow
                 label={t('notesRoot')}
                 selected={fields.parentId === null}
-                onPress={() => change({ parentId: null })}
+                onPress={() => change({ parentId: null, moved: true })}
               />
               {parents.map(row => (
                 <RadioRow
@@ -206,7 +213,7 @@ export function NoteEditScreen({ navigation, route }: ScreenProps<'NoteEdit'>) {
                     row.note.title || t('notesUntitled')
                   }`}
                   selected={fields.parentId === row.note.id}
-                  onPress={() => change({ parentId: row.note.id })}
+                  onPress={() => change({ parentId: row.note.id, moved: true })}
                 />
               ))}
             </View>
@@ -240,7 +247,8 @@ export function NoteEditScreen({ navigation, route }: ScreenProps<'NoteEdit'>) {
           style={styles.title}
           value={fields.title}
           onChangeText={title => change({ title })}
-          maxLength={200}
+          // Android counts UTF-16 units; never cut a stored title.
+          maxLength={Math.max(200, fields.title.length)}
           autoFocus={blank}
           multiline
           blurOnSubmit
@@ -252,7 +260,7 @@ export function NoteEditScreen({ navigation, route }: ScreenProps<'NoteEdit'>) {
           style={styles.body}
           value={fields.body}
           onChangeText={body => change({ body })}
-          maxLength={20000}
+          maxLength={Math.max(20000, fields.body.length)}
           multiline
         />
       </ScrollView>

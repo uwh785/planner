@@ -110,7 +110,7 @@ describe('deleting a page', () => {
     expect(await w.db.query('SELECT * FROM notes')).toEqual([]);
   });
 
-  it('tombstones synced pages and queues one delete each', async () => {
+  it('queues one delete for a synced page and quietly tombstones its synced subpages', async () => {
     const a = await w.notes.create({});
     const a1 = await w.notes.create({ parentId: a.id });
     const other = await w.notes.create({});
@@ -118,14 +118,38 @@ describe('deleting a page', () => {
     w.clock.tick();
     await w.notes.delete(a.id);
     expect((await w.notes.list()).map(x => x.id)).toEqual([other.id]);
-    expect((await outboxSummary(w.db)).sort()).toEqual(
-      [`note:delete:${a.id}`, `note:delete:${a1.id}`].sort(),
-    );
+    // The server removes the subtree itself; a delete by id for a subpage
+    // would also remove one another device moved out meanwhile.
+    expect(await outboxSummary(w.db)).toEqual([`note:delete:${a.id}`]);
     const rows = await w.db.query<{ deleted: number }>(
       'SELECT deleted FROM notes WHERE note_id IN (?, ?)',
       [a.id, a1.id],
     );
     expect(rows.map(r => r.deleted)).toEqual([1, 1]);
+  });
+
+  it('queues a delete for a subpage that has a pending edit', async () => {
+    const a = await w.notes.create({});
+    const a1 = await w.notes.create({ parentId: a.id });
+    await w.db.execute('DELETE FROM outbox');
+    await w.notes.update(a1.id, { title: 'edited' });
+    await w.notes.delete(a.id);
+    expect((await outboxSummary(w.db)).sort()).toEqual(
+      [`note:delete:${a.id}`, `note:delete:${a1.id}`].sort(),
+    );
+  });
+
+  it('queues a delete for a synced subpage when the page itself was never pushed', async () => {
+    const a1 = await w.notes.create({});
+    await w.db.execute('DELETE FROM outbox');
+    const a = await w.notes.create({});
+    await w.notes.update(a1.id, { parentId: a.id }); // pending move under a
+    await w.db.execute(
+      "UPDATE outbox SET origin = 'update' WHERE entity_id = ?",
+      [a1.id],
+    );
+    await w.notes.delete(a.id);
+    expect(await outboxSummary(w.db)).toEqual([`note:delete:${a1.id}`]);
   });
 
   it('does not loop on a parent cycle in local data', async () => {
