@@ -54,6 +54,23 @@ export const es = {
   passwordHide: 'Ocultar contraseña',
   authEmailRequired: 'Escribe tu correo electrónico',
   authPasswordRequired: 'Escribe tu contraseña',
+  authTagline: 'Tu día, en orden.',
+  authTaglineBody:
+    'Tareas, horario, calendario y notas en un solo lugar, también sin conexión.',
+  authFeatTasksTitle: 'Tareas con cronómetro',
+  authFeatTasksBody:
+    'Prioridad, fecha límite y subtareas, con una cuenta regresiva en cada una.',
+  authFeatWeekTitle: 'Tu semana a la vista',
+  authFeatWeekBody: 'Horario de clases, eventos y un calendario mensual.',
+  authFeatOfflineTitle: 'Funciona sin internet',
+  authFeatOfflineBody:
+    'Todo se guarda en tu equipo y se sincroniza al volver la conexión.',
+  authWelcomeBack: 'Bienvenido de nuevo',
+  authCreateYourAccount: 'Crea tu cuenta',
+  authSignInHint: 'Inicia sesión para ver tus tareas.',
+  authRegisterHint: 'Gratis para empezar; tarda menos de un minuto.',
+  authNoAccount: '¿No tienes cuenta?',
+  authHaveAccount: '¿Ya tienes cuenta?',
   authContinueAsGuest: 'Continuar sin iniciar sesión',
   authGuestMoveFailed:
     'No se pudieron pasar tus datos a la cuenta. No se perdió nada; inténtalo de nuevo.',

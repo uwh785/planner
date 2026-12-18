@@ -65,7 +65,7 @@ it('signs out: keeps local data, releases the database and shows the sign-in for
   const env = await openConfig();
   await env.world.tasks.create({ title: 'kept' });
   fireEvent.press(screen.getByRole('button', { name: 'Sign Out' }));
-  expect(await screen.findByRole('header', { name: 'Sign In' })).toBeTruthy();
+  expect(await screen.findByRole('header', { name: 'Welcome back' })).toBeTruthy();
   expect(env.containers.release).toHaveBeenCalled();
   expect(await env.world.tasks.count()).toBe(1);
 });
@@ -74,7 +74,7 @@ it('still shows the sign-in form if signing out fails on the server', async () =
   const env = await openConfig();
   env.gateway.logout.mockRejectedValueOnce(new Error('offline') as never);
   fireEvent.press(screen.getByRole('button', { name: 'Sign Out' }));
-  expect(await screen.findByRole('header', { name: 'Sign In' })).toBeTruthy();
+  expect(await screen.findByRole('header', { name: 'Welcome back' })).toBeTruthy();
 });
 
 describe('signing out with a completion that cannot be saved', () => {
@@ -100,7 +100,7 @@ describe('signing out with a completion that cannot be saved', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Sign Out' }));
     await settle();
     await act(async () => failSave(new Error('disk full')));
-    expect(await screen.findByRole('header', { name: 'Sign In' })).toBeTruthy();
+    expect(await screen.findByRole('header', { name: 'Welcome back' })).toBeTruthy();
     expect(
       screen.getByText(
         'Some completed tasks could not be saved before you signed out.',
@@ -115,7 +115,7 @@ describe('signing out with a completion that cannot be saved', () => {
       .spyOn(CompletionWindow.prototype, 'flush')
       .mockRejectedValue(new Error('boom'));
     fireEvent.press(screen.getByRole('button', { name: 'Sign Out' }));
-    expect(await screen.findByRole('header', { name: 'Sign In' })).toBeTruthy();
+    expect(await screen.findByRole('header', { name: 'Welcome back' })).toBeTruthy();
     expect(
       screen.getByText(
         'Some completed tasks could not be saved before you signed out.',
@@ -127,7 +127,7 @@ describe('signing out with a completion that cannot be saved', () => {
   it('shows no warning when everything was saved', async () => {
     await openConfig();
     fireEvent.press(screen.getByRole('button', { name: 'Sign Out' }));
-    await screen.findByRole('header', { name: 'Sign In' });
+    await screen.findByRole('header', { name: 'Welcome back' });
     expect(screen.queryByText(/could not be saved/)).toBeNull();
   });
 });

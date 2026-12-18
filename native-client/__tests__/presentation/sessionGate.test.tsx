@@ -99,7 +99,7 @@ describe('loading', () => {
 describe('sign in', () => {
   it('shows labeled, autofill-ready fields', async () => {
     await open();
-    expect(screen.getByRole('header')).toHaveTextContent('Sign In');
+    expect(screen.getByRole('header')).toHaveTextContent('Welcome back');
     const email = screen.getByLabelText('Email');
     expect(email.props.keyboardType).toBe('email-address');
     expect(email.props.autoComplete).toBe('email');
@@ -213,7 +213,7 @@ describe('create account', () => {
 
   it('switches to the register form and back', async () => {
     await toRegister();
-    expect(screen.getByRole('header')).toHaveTextContent('Create Account');
+    expect(screen.getByRole('header')).toHaveTextContent('Create your account');
     expect(screen.getByLabelText('Name (optional)')).toBeTruthy();
     expect(screen.getByLabelText('Password').props.autoComplete).toBe(
       'new-password',
@@ -222,7 +222,7 @@ describe('create account', () => {
       'newPassword',
     );
     await press('Sign In');
-    expect(screen.getByRole('header')).toHaveTextContent('Sign In');
+    expect(screen.getByRole('header')).toHaveTextContent('Welcome back');
   });
 
   it('registers with email, name and password', async () => {
@@ -303,7 +303,7 @@ describe('signed in', () => {
     await lists();
     fireEvent.press(screen.getByRole('tab', { name: 'Settings' }));
     await press('Sign Out');
-    expect(await screen.findByRole('header', { name: 'Sign In' })).toBeTruthy();
+    expect(await screen.findByRole('header', { name: 'Welcome back' })).toBeTruthy();
     expect(env.store.value).toBeNull();
     expect(env.users.setUser).toHaveBeenLastCalledWith(null);
     expect(env.containers.release).toHaveBeenCalledTimes(1);
@@ -331,13 +331,13 @@ describe('language on the sign-in screen', () => {
       />,
     );
     await act(() => env.session.restore());
-    expect(screen.getByRole('header')).toHaveTextContent('Iniciar Sesión');
+    expect(screen.getByRole('header')).toHaveTextContent('Bienvenido de nuevo');
     expect(screen.getByLabelText('Correo electrónico')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Entrar' })).toBeTruthy();
     await press('English');
-    expect(screen.getByRole('header')).toHaveTextContent('Sign In');
+    expect(screen.getByRole('header')).toHaveTextContent('Welcome back');
     expect(service.getSnapshot().locale).toBe('en');
     await press('Español');
-    expect(screen.getByRole('header')).toHaveTextContent('Iniciar Sesión');
+    expect(screen.getByRole('header')).toHaveTextContent('Bienvenido de nuevo');
   });
 });

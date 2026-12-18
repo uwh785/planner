@@ -56,6 +56,23 @@ export const en: Record<keyof typeof es, Message> = {
   passwordHide: 'Hide password',
   authEmailRequired: 'Enter your email',
   authPasswordRequired: 'Enter your password',
+  authTagline: 'Your day, in order.',
+  authTaglineBody:
+    'Tasks, schedule, calendar and notes in one place, offline too.',
+  authFeatTasksTitle: 'Tasks with a timer',
+  authFeatTasksBody:
+    'Priority, due date and subtasks, with a countdown on each one.',
+  authFeatWeekTitle: 'Your week at a glance',
+  authFeatWeekBody: 'Class schedule, events and a monthly calendar.',
+  authFeatOfflineTitle: 'Works offline',
+  authFeatOfflineBody:
+    'Everything is saved on your device and syncs when you are back online.',
+  authWelcomeBack: 'Welcome back',
+  authCreateYourAccount: 'Create your account',
+  authSignInHint: 'Sign in to see your tasks.',
+  authRegisterHint: 'Free to start; it takes under a minute.',
+  authNoAccount: "Don't have an account?",
+  authHaveAccount: 'Already have an account?',
   authContinueAsGuest: 'Continue without signing in',
   authGuestMoveFailed:
     'Your data could not be moved to the account. Nothing was lost; try again.',

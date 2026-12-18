@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { validateCredentials } from '@/application/auth/credentials';
 import type { CredentialErrors } from '@/application/auth/credentials';
-import { Screen } from '../components/atoms/Screen';
+import { AuthLayout } from '../components/organisms/AuthLayout';
 import { AuthForm } from '../components/organisms/AuthForm';
 import type { AuthFormValues } from '../components/organisms/AuthForm';
 import { useSession } from '../sessionContext';
@@ -117,7 +117,7 @@ export function AuthScreen({
   }
 
   return (
-    <Screen>
+    <AuthLayout>
       <AuthForm
         mode={mode}
         busy={busy}
@@ -131,6 +131,6 @@ export function AuthScreen({
         onSwitchMode={switchMode}
         onContinueAsGuest={guest}
       />
-    </Screen>
+    </AuthLayout>
   );
 }

@@ -139,6 +139,6 @@ describe('switching the language', () => {
       release();
       await restoring;
     });
-    expect(screen.getByRole('header')).toHaveTextContent('Sign In');
+    expect(screen.getByRole('header')).toHaveTextContent('Welcome back');
   });
 });

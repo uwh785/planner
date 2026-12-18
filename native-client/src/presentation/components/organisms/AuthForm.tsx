@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Button } from '../atoms/Button';
 import { InlineMessage } from '../atoms/InlineMessage';
 import { TextField } from '../atoms/TextField';
@@ -40,32 +40,69 @@ const COPY: Record<
   AuthFormMode,
   {
     title: MessageKey;
+    hint: MessageKey;
     submit: MessageKey;
     busy: MessageKey;
+    prompt: MessageKey;
     switchTo: MessageKey;
   }
 > = {
   signIn: {
-    title: 'loginTitle',
+    title: 'authWelcomeBack',
+    hint: 'authSignInHint',
     submit: 'loginButton',
     busy: 'authSigningIn',
+    prompt: 'authNoAccount',
     switchTo: 'registerButton',
   },
   register: {
-    title: 'registerTitle',
+    title: 'authCreateYourAccount',
+    hint: 'authRegisterHint',
     submit: 'registerButton',
     busy: 'authCreatingAccount',
+    prompt: 'authHaveAccount',
     switchTo: 'registerLogin',
   },
 };
 
 const makeStyles = (t: Theme) => ({
+  tabs: {
+    flexDirection: 'row' as const,
+    padding: t.spacing.xxs,
+    borderRadius: t.radii.card,
+    backgroundColor: t.colors.surface2,
+    marginBottom: t.spacing.lg,
+  },
+  tab: {
+    flex: 1,
+    minHeight: 40,
+    borderRadius: t.radii.control,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
+  tabOn: { backgroundColor: t.colors.surface },
+  tabText: { ...t.typography.callout, color: t.colors.textMuted },
+  tabTextOn: { color: t.colors.accentText, fontWeight: '600' as const },
   title: {
-    ...t.typography.title,
+    ...t.typography.headline,
+    fontWeight: '700' as const,
     color: t.colors.text,
+  },
+  hint: {
+    ...t.typography.caption,
+    color: t.colors.textMuted,
+    marginTop: t.spacing.xxs,
     marginBottom: t.spacing.lg,
   },
   actions: { marginTop: t.spacing.xs },
+  promptRow: {
+    marginTop: t.spacing.sm,
+    flexDirection: 'row' as const,
+    flexWrap: 'wrap' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
+  prompt: { ...t.typography.caption, color: t.colors.textMuted },
   switchRow: { marginTop: t.spacing.sm, alignItems: 'center' as const },
   hidden: { height: 0 },
 });
@@ -105,9 +142,29 @@ export function AuthForm({
 
   return (
     <View>
+      <View style={styles.tabs} accessibilityRole="tablist">
+        {(['signIn', 'register'] as const).map(tab => {
+          const on = tab === mode;
+          return (
+            <Pressable
+              key={tab}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: on, disabled: busy }}
+              disabled={busy}
+              onPress={on ? undefined : onSwitchMode}
+              style={[styles.tab, on && styles.tabOn]}
+            >
+              <Text style={[styles.tabText, on && styles.tabTextOn]}>
+                {t(tab === 'signIn' ? 'loginTitle' : 'registerButton')}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
       <Text accessibilityRole="header" style={styles.title}>
         {t(copy.title)}
       </Text>
+      <Text style={styles.hint}>{t(copy.hint)}</Text>
       <InlineMessage kind="notice" message={notice} />
       <InlineMessage kind="error" message={formError} />
       <TextField
@@ -158,7 +215,8 @@ export function AuthForm({
           onPress={submit}
         />
       </View>
-      <View style={styles.switchRow}>
+      <View style={styles.promptRow}>
+        <Text style={styles.prompt}>{t(copy.prompt)}</Text>
         <Button
           variant="link"
           label={t(copy.switchTo)}
