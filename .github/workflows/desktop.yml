@@ -1,0 +1,67 @@
+name: Desktop app
+
+# Builds the Tauri app for Linux, Windows and macOS (Apple silicon and Intel)
+# and attaches the installers to a draft GitHub release. Run it by hand from
+# the Actions tab, or push a tag like `desktop-v0.1.0`.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['desktop-v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            args: ''
+          - os: windows-latest
+            args: ''
+          - os: macos-latest
+            args: '--target aarch64-apple-darwin'
+          - os: macos-latest
+            args: '--target x86_64-apple-darwin'
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ startsWith(matrix.os, 'macos') && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: web/src-tauri -> target
+
+      - name: Install Linux build dependencies
+        if: startsWith(matrix.os, 'ubuntu')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Install web dependencies
+        run: npm ci
+        working-directory: web
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Baked into the web build: the deployed backend the app talks to.
+          VITE_API_BASE_URL: https://planner-opal-delta.vercel.app
+        with:
+          projectPath: web
+          tagName: desktop-v__VERSION__
+          releaseName: Planner desktop v__VERSION__
+          releaseBody: Unsigned builds. On macOS right-click the app and choose Open the first time; on Windows choose More info, then Run anyway.
+          releaseDraft: true
+          args: ${{ matrix.args }}
