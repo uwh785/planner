@@ -28,11 +28,12 @@ type Limits struct {
 	MaxTasks int
 	MaxLists int
 	MaxTags  int
+	MaxNotes int
 }
 
 var limitsByPlan = map[Plan]Limits{
-	Free: {MaxTasks: 50, MaxLists: 3, MaxTags: 10},
-	Pro:  {MaxTasks: Unlimited, MaxLists: Unlimited, MaxTags: Unlimited},
+	Free: {MaxTasks: 50, MaxLists: 3, MaxTags: 10, MaxNotes: 20},
+	Pro:  {MaxTasks: Unlimited, MaxLists: Unlimited, MaxTags: Unlimited, MaxNotes: Unlimited},
 }
 
 // LimitsFor returns the caps for a plan. An unknown plan is treated as Free so
@@ -54,6 +55,7 @@ const (
 	ResourceClass   Resource = "classes"
 	ResourceSubtask Resource = "subtasks"
 	ResourceEvent   Resource = "events"
+	ResourceNote    Resource = "notes"
 )
 
 // LimitError reports that a plan's cap for a resource has been reached.
@@ -77,6 +79,8 @@ func (l Limits) cap(r Resource) int {
 		return l.MaxLists
 	case ResourceTag:
 		return l.MaxTags
+	case ResourceNote:
+		return l.MaxNotes
 	default:
 		return Unlimited
 	}
@@ -110,6 +114,7 @@ var storageCeilings = map[Resource]int{
 	ResourceClass:   100,
 	ResourceSubtask: 50,
 	ResourceEvent:   2000,
+	ResourceNote:    2000,
 }
 
 // CeilingFor returns the hard storage ceiling for a resource, or Unlimited if

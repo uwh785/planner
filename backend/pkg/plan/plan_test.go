@@ -1,6 +1,7 @@
 package plan
 
 import (
+	"errors"
 	"testing"
 	"time"
 )
@@ -11,10 +12,10 @@ func TestLimitsFor(t *testing.T) {
 		plan Plan
 		want Limits
 	}{
-		{name: "free", plan: Free, want: Limits{MaxTasks: 50, MaxLists: 3, MaxTags: 10}},
-		{name: "pro", plan: Pro, want: Limits{MaxTasks: Unlimited, MaxLists: Unlimited, MaxTags: Unlimited}},
-		{name: "unknown falls back to free", plan: Plan("enterprise"), want: Limits{MaxTasks: 50, MaxLists: 3, MaxTags: 10}},
-		{name: "empty falls back to free", plan: Plan(""), want: Limits{MaxTasks: 50, MaxLists: 3, MaxTags: 10}},
+		{name: "free", plan: Free, want: Limits{MaxTasks: 50, MaxLists: 3, MaxTags: 10, MaxNotes: 20}},
+		{name: "pro", plan: Pro, want: Limits{MaxTasks: Unlimited, MaxLists: Unlimited, MaxTags: Unlimited, MaxNotes: Unlimited}},
+		{name: "unknown falls back to free", plan: Plan("enterprise"), want: Limits{MaxTasks: 50, MaxLists: 3, MaxTags: 10, MaxNotes: 20}},
+		{name: "empty falls back to free", plan: Plan(""), want: Limits{MaxTasks: 50, MaxLists: 3, MaxTags: 10, MaxNotes: 20}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -232,5 +233,29 @@ func TestEffectiveNeverGrantsProFromBadData(t *testing.T) {
 				t.Errorf("Effective(plan=%q, status=%q) = pro, want free", p, status)
 			}
 		}
+	}
+}
+
+func TestNoteLimits(t *testing.T) {
+	if err := LimitsFor(Free).Check(Free, ResourceNote, 19); err != nil {
+		t.Errorf("free at 19 notes: %v", err)
+	}
+	var le *LimitError
+	err := LimitsFor(Free).Check(Free, ResourceNote, 20)
+	if !errors.As(err, &le) || le.Limit != 20 {
+		t.Errorf("free at 20 notes: err = %v, want a LimitError with limit 20", err)
+	}
+	if err := LimitsFor(Pro).Check(Pro, ResourceNote, 10_000); err != nil {
+		t.Errorf("pro is unlimited, got %v", err)
+	}
+}
+
+func TestNoteCeiling(t *testing.T) {
+	if err := CheckCeiling(ResourceNote, 1999); err != nil {
+		t.Errorf("1999 notes: %v", err)
+	}
+	var ce *CeilingError
+	if err := CheckCeiling(ResourceNote, 2000); !errors.As(err, &ce) {
+		t.Errorf("2000 notes: err = %v, want a CeilingError", err)
 	}
 }
