@@ -60,6 +60,7 @@ type SyncChanges struct {
 	TaskTags []SyncRow[SyncTaskTag]        `json:"task_tags"`
 	Classes  []SyncRow[model.ClassSession] `json:"classes"`
 	Events   []SyncRow[model.Event]        `json:"events"`
+	Notes    []SyncRow[model.Note]         `json:"notes"`
 }
 
 // syncRows runs one per-table delta query inside tx. query must select the
@@ -185,6 +186,15 @@ func (s *Store) SyncChanges(userID string, since int64) (SyncChanges, error) {
 		func(r pgx.Rows, e *model.Event, deleted *int) error {
 			return r.Scan(&e.UserID, &e.EventID, &e.Title, &e.Description, &e.Location, &e.StartAt, &e.EndAt,
 				&e.AllDay, &e.Color, &e.Remind, &e.UpdatedAt, deleted)
+		}); err != nil {
+		return SyncChanges{}, err
+	}
+	if out.Notes, err = syncRows(ctx, tx,
+		`SELECT `+noteColumns+`, COALESCE(deleted, 0)
+		 FROM notes WHERE user_id = $1 AND updated_at >= $2 ORDER BY updated_at, note_id`,
+		userID, since,
+		func(r pgx.Rows, n *model.Note, deleted *int) error {
+			return r.Scan(&n.UserID, &n.NoteID, &n.ParentID, &n.Title, &n.Body, &n.CreatedAt, &n.UpdatedAt, deleted)
 		}); err != nil {
 		return SyncChanges{}, err
 	}

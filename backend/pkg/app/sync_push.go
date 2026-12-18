@@ -96,6 +96,7 @@ var pushRank = map[store.Entity]int{
 	store.EntityClass:   4,
 	store.EntityEvent:   5,
 	store.EntityTaskTag: 6,
+	store.EntityNote:    7,
 }
 
 // syncPush answers POST /api/sync/push: it applies a batch of offline changes
@@ -105,7 +106,7 @@ var pushRank = map[store.Entity]int{
 //
 // Items are independent and the batch is NOT atomic: each change commits on its
 // own and a failure never rolls back or blocks the others. Upserts are applied
-// first in dependency order (list, tag, task, subtask, class, event, task_tag),
+// first in dependency order (list, tag, task, subtask, class, event, task_tag, note),
 // then deletes in the reverse order, whatever order the client sent them in, so
 // a task may precede its list in the request. The client reconciles by
 // re-pulling and by re-sending failed items.
@@ -489,6 +490,24 @@ func (a *App) pushUpsert(r *http.Request, userID string, c pushChange) (string, 
 			func(w http.ResponseWriter) bool { return a.guardEvent(w, userID) },
 			func() error { _, err := a.store.CreateEvent(userID, e); return err })
 
+	case store.EntityNote:
+		var n model.Note
+		if err := decodeData(c.Data, &n); err != nil {
+			return invalid(c.ID, "invalid data")
+		}
+		n.NoteID = firstNonEmpty(c.ID, n.NoteID)
+		if n.NoteID == "" {
+			return invalid("", "id is required")
+		}
+		if err := model.ValidateNote(&n); err != nil {
+			return invalid(n.NoteID, err.Error())
+		}
+		return n.NoteID, upsertRow(
+			func() error { _, err := a.store.ReplayNote(userID, n.NoteID); return err },
+			func() error { return a.store.UpdateNote(userID, n) },
+			func(w http.ResponseWriter) bool { return a.enforceLimit(w, r, plan.ResourceNote) },
+			func() error { _, err := a.store.CreateNote(userID, n); return err })
+
 	case store.EntityTaskTag:
 		var tt model.TaskTag
 		if err := decodeData(c.Data, &tt); err != nil {
@@ -594,6 +613,8 @@ func (a *App) pushDelete(userID string, c pushChange) (string, pushOutcome) {
 		err = a.store.DeleteClass(userID, c.ID)
 	case store.EntityEvent:
 		err = a.store.DeleteEvent(userID, c.ID)
+	case store.EntityNote:
+		err = a.store.DeleteNote(userID, c.ID)
 	}
 	// The row was live a moment ago; if it vanished since, the delete still holds.
 	if err != nil && !errors.Is(err, store.ErrNotFound) {
