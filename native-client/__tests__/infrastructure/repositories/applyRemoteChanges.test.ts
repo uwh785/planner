@@ -415,3 +415,43 @@ describe('atomicity of a pull', () => {
     expect(await w.syncState.getCursor()).toBe(5);
   });
 });
+
+describe('applying pulled notes', () => {
+  const note = (id: string, extra: Record<string, unknown> = {}) => ({
+    user_id: 'u1',
+    note_id: id,
+    parent_id: null,
+    title: `t ${id}`,
+    body: 'b',
+    created_at: 5,
+    updated_at: 100,
+    deleted: false,
+    ...extra,
+  });
+
+  it('upserts notes, keeps a long body whole and applies a tombstone', async () => {
+    const long = 'é'.repeat(20000);
+    await w.remoteChanges.applyRemoteChanges({
+      cursor: 1,
+      notes: [note('note_a', { body: long }), note('note_b', { parent_id: 'gone' })],
+    });
+    expect((await w.notes.get('note_a'))!.body).toBe(long);
+    expect((await w.notes.get('note_b'))!.parentId).toBe('gone');
+    await w.remoteChanges.applyRemoteChanges({
+      cursor: 2,
+      notes: [note('note_a', { deleted: true, updated_at: 200 })],
+    });
+    expect(await w.notes.get('note_a')).toBeNull();
+    expect((await w.notes.list()).map(n => n.id)).toEqual(['note_b']);
+  });
+
+  it('skips a note with a pending local edit', async () => {
+    const mine = await w.notes.create({ title: 'mine' });
+    const result = await w.remoteChanges.applyRemoteChanges({
+      cursor: 1,
+      notes: [note(mine.id, { title: 'theirs' })],
+    });
+    expect(result.skippedPending).toBe(1);
+    expect((await w.notes.get(mine.id))!.title).toBe('mine');
+  });
+});

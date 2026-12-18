@@ -14,6 +14,7 @@ const LABELS: Record<PlanResource, MessageKey> = {
   tasks: 'planResourceTasks',
   lists: 'planResourceLists',
   tags: 'planResourceTags',
+  notes: 'planResourceNotes',
 };
 
 const makeStyles = (t: Theme) => ({

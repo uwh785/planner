@@ -4,6 +4,7 @@ import type { Clock } from '../ports/Clock';
 import type { Timer } from '../ports/Timer';
 import { CompletionWindow } from './CompletionWindow';
 import { EventUseCases } from '../calendar/EventUseCases';
+import { NoteUseCases } from '../notes/NoteUseCases';
 import { ClassUseCases } from '../schedule/ClassUseCases';
 import { ListUseCases } from './ListUseCases';
 import { Notices } from './Notices';
@@ -32,6 +33,8 @@ export interface Planner {
   classes: ClassUseCases;
   /** Create, edit and delete events. */
   events: EventUseCases;
+  /** Create, edit and delete note pages. */
+  notes: NoteUseCases;
   completion: CompletionWindow;
   notices: Notices;
   /** The current time, from the same clock the services use. */
@@ -49,6 +52,7 @@ export type PlannerSource = Pick<
   | 'subtasks'
   | 'classSessions'
   | 'events'
+  | 'notes'
   | 'dataChanges'
 >;
 
@@ -78,6 +82,7 @@ export function createPlanner(
     subtasks: new SubtaskUseCases(source.subtasks, source.tasks, notices),
     classes: new ClassUseCases(source.classSessions, notices),
     events: new EventUseCases(source.events, notices),
+    notes: new NoteUseCases(source.notes),
     completion,
     notices,
     now: () => runtime.clock.now(),

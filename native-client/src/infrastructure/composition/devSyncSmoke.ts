@@ -19,6 +19,7 @@ const TABLES = [
   'task_tags',
   'class_sessions',
   'events',
+  'notes',
   'outbox',
   'sync_state',
 ];

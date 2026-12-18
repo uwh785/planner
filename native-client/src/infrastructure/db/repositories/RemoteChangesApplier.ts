@@ -11,6 +11,7 @@ import {
 } from '@/application/sync/parsePullResponse';
 import {
   classSessionToRow,
+  noteToRow,
   pulledEventToRow,
   subtaskToRow,
   tagToRow,
@@ -109,6 +110,14 @@ export class RemoteChangesApplier implements ApplyRemoteChanges {
         ['event_id'],
         r => r.id,
         pulledEventToRow,
+      );
+      await apply(
+        pull.notes,
+        'note',
+        'notes',
+        ['note_id'],
+        r => r.id,
+        noteToRow,
       );
       await apply(
         pull.taskTags,

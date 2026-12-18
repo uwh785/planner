@@ -3,6 +3,7 @@ import {
   isTaskStatus,
   type ClassSession,
   type Event,
+  type Note,
   type Subtask,
   type Tag,
   type Task,
@@ -26,6 +27,7 @@ export interface ParsedPull {
   taskTags: Parsed<TaskTag>;
   classes: Parsed<ClassSession>;
   events: Parsed<PulledEvent>;
+  notes: Parsed<Note>;
 }
 
 /**
@@ -209,6 +211,20 @@ export function parsePullResponse(body: unknown): ParsedPull {
             ? undefined
             : flag(r.remind),
         color: text(r.color),
+        ...meta(r),
+      };
+    }),
+    notes: collect(body.notes, r => {
+      const id = nonEmpty(r.note_id);
+      if (id === null) {
+        return null;
+      }
+      return {
+        id,
+        parentId: nonEmpty(r.parent_id),
+        title: text(r.title),
+        body: text(r.body),
+        createdAt: int(r.created_at),
         ...meta(r),
       };
     }),

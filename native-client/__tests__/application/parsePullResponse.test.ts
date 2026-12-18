@@ -79,3 +79,48 @@ describe('parsePullResponse', () => {
     expect(parsed.taskTags.invalid).toBe(1);
   });
 });
+
+describe('pulled notes', () => {
+  const wire = (extra: Record<string, unknown> = {}) => ({
+    user_id: 'u1',
+    note_id: 'note_a',
+    parent_id: null,
+    title: 'T',
+    body: 'texto',
+    created_at: 5,
+    updated_at: 9,
+    deleted: false,
+    ...extra,
+  });
+
+  it('reads valid rows, an empty title and a null parent', () => {
+    const { notes } = parsePullResponse({
+      notes: [wire(), wire({ note_id: 'note_b', title: '', parent_id: 'note_a' })],
+    });
+    expect(notes.invalid).toBe(0);
+    expect(notes.rows).toEqual([
+      {
+        id: 'note_a',
+        parentId: null,
+        title: 'T',
+        body: 'texto',
+        createdAt: 5,
+        updatedAt: 9,
+        deleted: false,
+      },
+      expect.objectContaining({ id: 'note_b', title: '', parentId: 'note_a' }),
+    ]);
+  });
+
+  it('counts a row without an id as invalid and treats an empty parent as none', () => {
+    const { notes } = parsePullResponse({
+      notes: [wire({ note_id: '' }), wire({ parent_id: '' })],
+    });
+    expect(notes.invalid).toBe(1);
+    expect(notes.rows[0]!.parentId).toBeNull();
+  });
+
+  it('is empty when the server has no notes yet', () => {
+    expect(parsePullResponse({}).notes).toEqual({ rows: [], invalid: 0 });
+  });
+});

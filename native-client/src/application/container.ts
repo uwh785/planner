@@ -5,6 +5,7 @@ import type { SyncStateRepository } from './ports/SyncStateRepository';
 import type {
   ClassSessionRepository,
   EventRepository,
+  NoteRepository,
   SubtaskRepository,
   TagRepository,
   TaskListRepository,
@@ -19,6 +20,7 @@ export interface AppContainer {
   tags: TagRepository;
   classSessions: ClassSessionRepository;
   events: EventRepository;
+  notes: NoteRepository;
   outbox: OutboxRepository;
   syncState: SyncStateRepository;
   remoteChanges: ApplyRemoteChanges;

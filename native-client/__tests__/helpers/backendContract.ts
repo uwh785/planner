@@ -50,6 +50,7 @@ export const ACCEPTED_FIELDS: Record<string, Record<string, Check>> = {
     remind: bool,
     color: str,
   },
+  note: { title: str, body: str, parent_id: nullable(str) },
 };
 
 const len = (s: unknown) => Buffer.byteLength(String(s ?? ''), 'utf8');
@@ -103,6 +104,11 @@ export function backendValidate(
         return 'end_at';
       return null;
     }
+    case 'note': {
+      const chars = (s: unknown) => [...String(s ?? '')].length;
+      if (chars(d.title) > 200 || chars(d.body) > 20000) return 'too long';
+      return String(d.parent_id ?? '').length > 64 ? 'parent_id' : null;
+    }
   }
   return `unknown entity ${entity}`;
 }
@@ -114,6 +120,7 @@ export const DELETE_FIELDS: Record<string, string[]> = {
   tag: [],
   class: [],
   event: [],
+  note: [],
   subtask: ['task_id'],
   task_tag: ['task_id', 'tag_id'],
 };

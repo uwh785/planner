@@ -4,8 +4,8 @@ import { isAtLimit, parsePlan, UNLIMITED } from '@/domain';
 const free = {
   data: {
     plan: 'free',
-    limits: { max_tasks: 50, max_lists: 5, max_tags: 10 },
-    usage: { active_tasks: 50, lists: 2, tags: 0 },
+    limits: { max_tasks: 50, max_lists: 5, max_tags: 10, max_notes: 20 },
+    usage: { active_tasks: 50, lists: 2, tags: 0, notes: 3 },
     remaining: { tasks: 0, lists: 3, tags: 10 },
   },
 };
@@ -18,6 +18,7 @@ describe('parsePlan', () => {
       { resource: 'tasks', used: 50, limit: 50 },
       { resource: 'lists', used: 2, limit: 5 },
       { resource: 'tags', used: 0, limit: 10 },
+      { resource: 'notes', used: 3, limit: 20 },
     ]);
     expect(isAtLimit(plan!.lines[0]!)).toBe(true);
     expect(isAtLimit(plan!.lines[1]!)).toBe(false);
@@ -39,6 +40,19 @@ describe('parsePlan', () => {
     expect(parsePlan(null)).toBeNull();
     expect(parsePlan({ data: { plan: 'gold' } })).toBeNull();
     expect(parsePlan({ plan: 'free' })).toBeNull();
+  });
+});
+
+describe('parsePlan without notes', () => {
+  it('reads a server that predates notes as unlimited and unused', () => {
+    const plan = parsePlan({
+      data: { plan: 'free', limits: { max_tasks: 1 }, usage: {} },
+    });
+    expect(plan?.lines.find(l => l.resource === 'notes')).toEqual({
+      resource: 'notes',
+      used: 0,
+      limit: UNLIMITED,
+    });
   });
 });
 

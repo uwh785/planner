@@ -1,10 +1,11 @@
 /** What a plan caps. Ids match the keys of the backend's `remaining`. */
-export type PlanResource = 'tasks' | 'lists' | 'tags';
+export type PlanResource = 'tasks' | 'lists' | 'tags' | 'notes';
 
 export const PLAN_RESOURCES: readonly PlanResource[] = [
   'tasks',
   'lists',
   'tags',
+  'notes',
 ];
 
 /** A cap or headroom of -1 means the plan does not limit that resource. */
@@ -59,6 +60,11 @@ export function parsePlan(body: unknown): PlanSummary | null {
         resource: 'tags',
         used: count(usage.tags, 0),
         limit: count(limits.max_tags, UNLIMITED),
+      },
+      {
+        resource: 'notes',
+        used: count(usage.notes, 0),
+        limit: count(limits.max_notes, UNLIMITED),
       },
     ],
   };

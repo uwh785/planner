@@ -39,6 +39,8 @@ async function buildEverything() {
     endMinute: 20,
   });
   await w.events.create({ title: 'E', startAt: 5, endAt: 9 });
+  const page = await w.notes.create({ title: 'N', body: 'b' });
+  await w.notes.create({ parentId: page.id });
   await w.taskLists.update(list.id, { name: 'L2' });
   await w.tasks.update(task.id, { title: 'T2', priority: 3 });
   await w.tasks.start(task.id, 1_699_999_990_000);
@@ -161,10 +163,12 @@ it('delete bodies carry exactly the parents the backend needs', async () => {
   const sub = (await w.subtasks.listByTask(task.id))[0]!;
   const cls = (await w.classSessions.list())[0]!;
   const ev = (await w.events.list())[0]!;
+  const page = (await w.notes.list())[0]!;
   await w.subtasks.delete(sub.id);
   await w.tags.removeFromTask(task.id, tag.id);
   await w.classSessions.delete(cls.id);
   await w.events.delete(ev.id);
+  await w.notes.delete(page.id);
   await w.tasks.delete(task.id);
   await w.tags.delete(tag.id);
   await w.taskLists.delete(list.id);
