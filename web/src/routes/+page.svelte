@@ -3,7 +3,11 @@
   import { A } from '$lib/api.svelte.js';
   import { locale, t } from '$lib/i18n.svelte.js';
   import { onMount } from 'svelte';
-  import { ListTodo, Timer, ListChecks, Tags, CalendarDays, LayoutDashboard, Check } from '@lucide/svelte';
+  import { ListTodo, Timer, ListChecks, Tags, CalendarDays, LayoutDashboard, Check, Download } from '@lucide/svelte';
+
+  // Always the newest published desktop release; the file names carry the version.
+  const DESKTOP_RELEASES = 'https://github.com/uwh785/planner/releases/latest';
+  const desktopSystems = ['Windows', 'macOS', 'Linux'];
 
   let ready = $state(false);
 
@@ -97,6 +101,18 @@
           </article>
         {/each}
       </div>
+    </section>
+
+    <section id="download" class="download">
+      <p class="section-subtitle">{t('landingDownloadSubtitle')}</p>
+      <div class="hero-actions">
+        {#each desktopSystems as system}
+          <a href={DESKTOP_RELEASES} class="btn btn-outline cta" rel="noopener">
+            <Download size={18} /> {t('landingDownloadFor')} {system}
+          </a>
+        {/each}
+      </div>
+      <p class="download-note">{t('landingDownloadNote')}</p>
     </section>
 
     <section class="final">
@@ -363,6 +379,29 @@
   .plan-features :global(.plan-check) {
     color: var(--accent);
     flex-shrink: 0;
+  }
+
+  .download {
+    padding: 48px 16px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+
+  .download .hero-actions {
+    max-width: 640px;
+    margin: 0 auto;
+    justify-content: center;
+  }
+
+  .download .cta {
+    white-space: nowrap;
+    padding: 0 20px;
+  }
+
+  .download-note {
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--text2);
   }
 
   .final {

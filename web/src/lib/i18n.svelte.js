@@ -94,6 +94,9 @@ const translations = {
       'Acceso anticipado a nuevas funciones',
       'Soporte prioritario'
     ],
+    landingDownloadSubtitle: 'También tenés la app de escritorio.',
+    landingDownloadFor: 'Descargar para',
+    landingDownloadNote: 'Necesita conexión a internet. En macOS, clic derecho y Abrir la primera vez; en Windows, Más información y Ejecutar de todas formas.',
     landingFinalTitle: '¿Listo para empezar?',
     landingFinalSubtitle: 'Creá tu cuenta y empezá a organizar tu día en menos de un minuto.',
     landingRights: 'Todos los derechos reservados.',
@@ -331,6 +334,9 @@ const translations = {
       'Early access to new features',
       'Priority support'
     ],
+    landingDownloadSubtitle: 'The desktop app is available too.',
+    landingDownloadFor: 'Download for',
+    landingDownloadNote: 'Needs an internet connection. On macOS, right-click and choose Open the first time; on Windows, choose More info, then Run anyway.',
     landingFinalTitle: 'Ready to start?',
     landingFinalSubtitle: 'Create your account and start organizing your day in under a minute.',
     landingRights: 'All rights reserved.',
