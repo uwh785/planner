@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AppState, ScrollView, Text, TextInput, View } from 'react-native';
-import { descendantIds, pickerRows } from '@/application/notes/tree';
+import { pickerRows } from '@/application/notes/tree';
 import { Button } from '../components/atoms/Button';
 import { Frame } from '../components/atoms/Screen';
 import { ArrowLeft, Ellipsis } from '../components/atoms/icons';
