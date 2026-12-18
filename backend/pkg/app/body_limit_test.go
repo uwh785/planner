@@ -81,3 +81,22 @@ func TestCreateTaskOversizedBodyReturns413(t *testing.T) {
 		t.Fatalf("status = %d, want %d", w.Code, http.StatusRequestEntityTooLarge)
 	}
 }
+
+func TestBodyLimitFor(t *testing.T) {
+	tests := []struct {
+		path string
+		want int64
+	}{
+		{"/api/tasks", maxRequestBodyBytes},
+		{"/api/events/e1", maxRequestBodyBytes},
+		{"/api/notes", maxLargeBodyBytes},
+		{"/api/notes/n1", maxLargeBodyBytes},
+		{"/api/sync/push", maxLargeBodyBytes},
+		{"/api/sync", maxRequestBodyBytes},
+	}
+	for _, tt := range tests {
+		if got := bodyLimitFor(tt.path); got != tt.want {
+			t.Errorf("bodyLimitFor(%q) = %d, want %d", tt.path, got, tt.want)
+		}
+	}
+}

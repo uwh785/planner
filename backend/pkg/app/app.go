@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 	"time"
 
 	"planner/pkg/auth"
@@ -243,12 +244,25 @@ func securityHeaders(next http.Handler) http.Handler {
 // matter how small the per-field length limits are.
 const maxRequestBodyBytes = 64 * 1024 // 64 KiB
 
+// maxLargeBodyBytes is the cap for the routes that carry note text: a note
+// holds up to 20 000 characters (80 KB at four bytes each), and a sync push
+// batch may carry several.
+const maxLargeBodyBytes = 1024 * 1024 // 1 MiB
+
+// bodyLimitFor picks the body cap of a request path.
+func bodyLimitFor(path string) int64 {
+	if path == "/api/sync/push" || path == "/api/notes" || strings.HasPrefix(path, "/api/notes/") {
+		return maxLargeBodyBytes
+	}
+	return maxRequestBodyBytes
+}
+
 // maxBodySize wraps the request body so reading past maxRequestBodyBytes
 // fails with a *http.MaxBytesError, which decodeJSONOrRespond recognizes and
 // answers with 413 instead of a generic 400.
 func maxBodySize(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		r.Body = http.MaxBytesReader(w, r.Body, maxRequestBodyBytes)
+		r.Body = http.MaxBytesReader(w, r.Body, bodyLimitFor(r.URL.Path))
 		next.ServeHTTP(w, r)
 	})
 }
