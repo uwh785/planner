@@ -54,6 +54,9 @@ export const es = {
   passwordHide: 'Ocultar contraseña',
   authEmailRequired: 'Escribe tu correo electrónico',
   authPasswordRequired: 'Escribe tu contraseña',
+  authContinueAsGuest: 'Continuar sin iniciar sesión',
+  authGuestMoveFailed:
+    'No se pudieron pasar tus datos a la cuenta. No se perdió nada; inténtalo de nuevo.',
   authInvalidCredentials: 'El correo o la contraseña no son correctos.',
   authNoConnectionRegister: 'Sin conexión. Crear una cuenta necesita internet.',
   authNoConnectionSignIn:
@@ -337,6 +340,8 @@ export const es = {
   configLanguage: 'Idioma',
   configLogout: 'Cerrar Sesión',
   configAccount: 'Cuenta',
+  configGuestNotice: 'Tus datos solo están en este equipo.',
+  configGuestSignIn: 'Iniciar sesión o crear cuenta',
   configSignedInAs: 'Sesión iniciada como',
   configLists: 'Listas',
   configListsHint: 'Crear, renombrar y eliminar listas',

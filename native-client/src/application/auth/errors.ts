@@ -59,3 +59,11 @@ export class SessionStoreUnreadableError extends Error {
     this.name = 'SessionStoreUnreadableError';
   }
 }
+
+/** The guest's data could not be copied into the account; nothing changed. */
+export class GuestDataMoveError extends Error {
+  constructor(message = 'Guest data could not be moved') {
+    super(message);
+    this.name = 'GuestDataMoveError';
+  }
+}

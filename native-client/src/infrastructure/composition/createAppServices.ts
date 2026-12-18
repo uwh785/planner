@@ -1,6 +1,9 @@
 import { AuthenticatedHttp } from '@/application/auth/AuthenticatedHttp';
 import { SessionEpoch } from '@/application/auth/SessionEpoch';
-import { SessionService } from '@/application/auth/SessionService';
+import {
+  SessionService,
+  type GuestData,
+} from '@/application/auth/SessionService';
 import type { AppContainer } from '@/application/container';
 import type { AppLifecycle } from '@/application/ports/AppLifecycle';
 import type { Connectivity } from '@/application/ports/Connectivity';
@@ -18,6 +21,7 @@ import { AppStateLifecycle } from '../sync/AppStateLifecycle';
 import { NetInfoConnectivity } from '../sync/NetInfoConnectivity';
 import { SystemTimer } from '../sync/SystemTimer';
 import { SystemClock } from '../system/SystemClock';
+import { moveGuestData } from '../db/moveGuestData';
 import { createContainer } from './createContainer';
 
 export interface AppServicesOptions {
@@ -25,6 +29,8 @@ export interface AppServicesOptions {
   sessionStore?: SessionStore;
   /** Opens the database of a user; defaults to `planner_<userId>.db`. */
   openContainer?: (userId: string) => Promise<AppContainer>;
+  /** Moves guest data into an account; defaults to the database files. */
+  guestData?: GuestData;
   /** Replaces the platform adapters behind sync (tests, fakes). */
   syncAdapters?: {
     connectivity?: Connectivity;
@@ -61,6 +67,7 @@ export function createAppServices(
     store,
     users: containers,
     epoch,
+    guestData: options.guestData ?? { moveTo: moveGuestData },
   });
   const authenticated = new AuthenticatedHttp({
     http,

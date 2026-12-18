@@ -4,7 +4,8 @@ import type {
   RegisterInput,
 } from '../ports/AuthGateway';
 import type { SessionStore } from '../ports/SessionStore';
-import type { AuthSession } from '@/domain/auth';
+import { GUEST_SESSION, GUEST_USER_ID, type AuthSession } from '@/domain/auth';
+import { GuestDataMoveError } from './errors';
 import { SessionEpoch } from './SessionEpoch';
 import { stateOf } from './sessionState';
 import type { SessionState } from './sessionState';
@@ -13,6 +14,11 @@ import { login, logout, register, restoreSession } from './useCases';
 /** Opens the database of the signed-in user, or closes it for null. */
 export interface UserSwitch {
   setUser(userId: string | null): Promise<void>;
+}
+
+/** Copies the guest's local data into an account's database. */
+export interface GuestData {
+  moveTo(userId: string): Promise<void>;
 }
 
 /** The session use cases wired to the per-user database. */
@@ -28,6 +34,8 @@ export class SessionService {
       gateway: AuthGateway;
       store: SessionStore;
       users: UserSwitch;
+      /** Moves guest data into the account on login or register from guest mode. */
+      guestData?: GuestData;
       /** Shared with AuthenticatedHttp (see SessionEpoch). */
       epoch?: SessionEpoch;
     },
@@ -76,11 +84,44 @@ export class SessionService {
   }
 
   async register(input: RegisterInput): Promise<AuthSession> {
-    return this.adopt(await register(this.useCaseDeps, input));
+    return this.enter(() => register(this.useCaseDeps, input));
   }
 
   async login(input: LoginInput): Promise<AuthSession> {
-    return this.adopt(await login(this.useCaseDeps, input));
+    return this.enter(() => login(this.useCaseDeps, input));
+  }
+
+  /** Uses the app without an account, in its own local database. */
+  async continueAsGuest(): Promise<void> {
+    if (this.snapshot.status === 'guest') {
+      return;
+    }
+    await this.deps.store.save(GUEST_SESSION);
+    await this.adopt({ ...GUEST_SESSION });
+  }
+
+  /**
+   * Signs in, first moving a guest's data into the account. The guest
+   * database is closed for the move; if it fails, the guest session and its
+   * database come back untouched.
+   */
+  private async enter(
+    signIn: () => Promise<AuthSession>,
+  ): Promise<AuthSession> {
+    const fromGuest =
+      this.snapshot.status === 'guest' && this.deps.guestData !== undefined;
+    const session = await signIn();
+    if (fromGuest) {
+      try {
+        await this.deps.users.setUser(null);
+        await this.deps.guestData!.moveTo(session.userId);
+      } catch {
+        await this.deps.store.save(GUEST_SESSION).catch(() => undefined);
+        await this.deps.users.setUser(GUEST_USER_ID);
+        throw new GuestDataMoveError();
+      }
+    }
+    return this.adopt(session);
   }
 
   async logout(): Promise<void> {

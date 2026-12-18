@@ -5,6 +5,7 @@ import type { PlannerRuntime } from '@/application/planner/createPlanner';
 import { MessageView } from '../components/molecules/MessageView';
 import { useT } from '../i18n/I18nProvider';
 import { useSession } from '../sessionContext';
+import { GuestAccountContext } from '../guestAccount';
 import { SignOutNoticeContext } from '../signOutNotice';
 import { AuthScreen } from './AuthScreen';
 import { SignedInNavigator } from '../navigation/SignedInNavigator';
@@ -23,10 +24,15 @@ export function SessionGate({
   const { state, retryRestore } = useSession();
   const t = useT();
   const [leftover, setLeftover] = useState<MessageKey | null>(null);
+  // A guest who asked, from Settings, to sign in or create an account.
+  const [guestSigningIn, setGuestSigningIn] = useState(false);
   // The sentence belongs to one sign-out: a new sign-in clears it.
   useEffect(() => {
     if (state.status === 'signedIn') {
       setLeftover(null);
+    }
+    if (state.status !== 'guest') {
+      setGuestSigningIn(false);
     }
   }, [state.status]);
   switch (state.status) {
@@ -50,6 +56,14 @@ export function SessionGate({
         <SignOutNoticeContext.Provider value={setLeftover}>
           <SignedInNavigator containers={containers} runtime={runtime} />
         </SignOutNoticeContext.Provider>
+      );
+    case 'guest':
+      return guestSigningIn ? (
+        <AuthScreen onBackToGuest={() => setGuestSigningIn(false)} />
+      ) : (
+        <GuestAccountContext.Provider value={() => setGuestSigningIn(true)}>
+          <SignedInNavigator containers={containers} runtime={runtime} />
+        </GuestAccountContext.Provider>
       );
     case 'expired':
       return (

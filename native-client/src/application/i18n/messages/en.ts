@@ -56,6 +56,9 @@ export const en: Record<keyof typeof es, Message> = {
   passwordHide: 'Hide password',
   authEmailRequired: 'Enter your email',
   authPasswordRequired: 'Enter your password',
+  authContinueAsGuest: 'Continue without signing in',
+  authGuestMoveFailed:
+    'Your data could not be moved to the account. Nothing was lost; try again.',
   authInvalidCredentials: 'Email or password is incorrect.',
   authNoConnectionRegister:
     'No connection. Creating an account needs the internet.',
@@ -339,6 +342,8 @@ export const en: Record<keyof typeof es, Message> = {
   configLanguage: 'Language',
   configLogout: 'Sign Out',
   configAccount: 'Account',
+  configGuestNotice: 'Your data is only on this device.',
+  configGuestSignIn: 'Sign in or create an account',
   configSignedInAs: 'Signed in as',
   configLists: 'Lists',
   configListsHint: 'Create, rename and delete lists',

@@ -1,4 +1,4 @@
-import type { AuthSession, AuthUser } from '@/domain/auth';
+import { GUEST_USER_ID, type AuthSession, type AuthUser } from '@/domain/auth';
 
 /**
  * What the UI needs to know about the session:
@@ -13,12 +13,17 @@ export type SessionState =
   | { status: 'restoring' }
   | { status: 'unreadable' }
   | { status: 'signedOut' }
+  /** Using the app without an account: local data only, no sync. */
+  | { status: 'guest' }
   | { status: 'expired'; user: AuthUser }
   | { status: 'signedIn'; user: AuthUser };
 
 export function stateOf(session: AuthSession | null): SessionState {
   if (session === null) {
     return { status: 'signedOut' };
+  }
+  if (session.userId === GUEST_USER_ID) {
+    return { status: 'guest' };
   }
   const user = {
     userId: session.userId,
@@ -28,4 +33,12 @@ export function stateOf(session: AuthSession | null): SessionState {
   return session.accessToken && session.refreshToken
     ? { status: 'signedIn', user }
     : { status: 'expired', user };
+}
+
+/** Whose local database the app has open in this state, if any. */
+export function localUserId(state: SessionState): string | null {
+  if (state.status === 'signedIn') {
+    return state.user.userId;
+  }
+  return state.status === 'guest' ? GUEST_USER_ID : null;
 }

@@ -13,11 +13,17 @@ interface AuthScreenProps {
   /** Shown above the form, e.g. after the session expired. */
   notice?: string | null;
   initialEmail?: string;
+  /** A guest who opened the form from Settings goes back with this instead. */
+  onBackToGuest?: () => void;
 }
 
 /** Container: validates, calls the session use cases and maps their errors. */
-export function AuthScreen({ notice, initialEmail }: AuthScreenProps) {
-  const { login, register } = useSession();
+export function AuthScreen({
+  notice,
+  initialEmail,
+  onBackToGuest,
+}: AuthScreenProps) {
+  const { login, register, continueAsGuest } = useSession();
   const { t } = useI18n();
   const [mode, setMode] = useState<AuthMode>('signIn');
   const [busy, setBusy] = useState(false);
@@ -80,6 +86,30 @@ export function AuthScreen({ notice, initialEmail }: AuthScreenProps) {
     }
   }
 
+  async function guest() {
+    if (onBackToGuest) {
+      onBackToGuest();
+      return;
+    }
+    if (inFlight.current) {
+      return;
+    }
+    inFlight.current = true;
+    setBusy(true);
+    try {
+      await continueAsGuest();
+    } catch (error) {
+      if (mounted.current) {
+        setFormError(error);
+      }
+    } finally {
+      inFlight.current = false;
+      if (mounted.current) {
+        setBusy(false);
+      }
+    }
+  }
+
   function switchMode() {
     setMode(current => (current === 'signIn' ? 'register' : 'signIn'));
     setFormError(null);
@@ -99,6 +129,7 @@ export function AuthScreen({ notice, initialEmail }: AuthScreenProps) {
         fieldErrors={shownErrors}
         onSubmit={submit}
         onSwitchMode={switchMode}
+        onContinueAsGuest={guest}
       />
     </Screen>
   );

@@ -31,6 +31,8 @@ interface AuthFormProps {
   fieldErrors?: { email?: string; password?: string };
   onSubmit: (values: AuthFormValues) => void;
   onSwitchMode: () => void;
+  /** Shows "Continue without signing in" when given. */
+  onContinueAsGuest?: () => void;
 }
 
 /** The catalog keys for each mode's copy. */
@@ -78,6 +80,7 @@ export function AuthForm({
   fieldErrors,
   onSubmit,
   onSwitchMode,
+  onContinueAsGuest,
 }: AuthFormProps) {
   const styles = useStyles(makeStyles);
   const t = useT();
@@ -163,6 +166,16 @@ export function AuthForm({
           onPress={onSwitchMode}
         />
       </View>
+      {onContinueAsGuest ? (
+        <View style={styles.switchRow}>
+          <Button
+            variant="link"
+            label={t('authContinueAsGuest')}
+            disabled={busy}
+            onPress={onContinueAsGuest}
+          />
+        </View>
+      ) : null}
       <View style={styles.switchRow}>
         <LanguageLink />
       </View>

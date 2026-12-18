@@ -7,6 +7,7 @@ import type { TabScreenProps } from '../navigation/routes';
 import { PlanUsage } from '../components/organisms/PlanUsage';
 import { usePlan } from '../planContext';
 import { usePlanner } from '../plannerContext';
+import { useOpenGuestSignIn } from '../guestAccount';
 import { useSession } from '../sessionContext';
 import { useLeaveSignOutNotice } from '../signOutNotice';
 import { DevTaskButton } from './DevTaskButton';
@@ -22,6 +23,8 @@ export function ConfigScreen({ navigation }: TabScreenProps<'Config'>) {
   const { state, logout } = useSession();
   const planner = usePlanner();
   const leaveNotice = useLeaveSignOutNotice();
+  const openGuestSignIn = useOpenGuestSignIn();
+  const guest = state.status === 'guest';
   const [leaving, setLeaving] = useState(false);
   const user =
     state.status === 'signedIn' || state.status === 'expired'
@@ -61,12 +64,13 @@ export function ConfigScreen({ navigation }: TabScreenProps<'Config'>) {
         signingOut={leaving}
         onOpenLists={() => navigation.navigate('Lists')}
         onSignOut={signOut}
+        onGuestSignIn={guest ? openGuestSignIn ?? undefined : undefined}
         plan={
           plan?.summary ? (
             <PlanUsage summary={plan.summary} upgradeUrl={plan.upgradeUrl} />
           ) : undefined
         }
-        sync={<SyncStatusLine />}
+        sync={guest ? undefined : <SyncStatusLine />}
         developer={__DEV__ ? <DevTaskButton /> : undefined}
       />
     </Frame>

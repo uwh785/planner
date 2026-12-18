@@ -16,6 +16,8 @@ interface ConfigViewProps {
   signingOut: boolean;
   onOpenLists: () => void;
   onSignOut: () => void;
+  /** Guest mode: the account section offers to sign in instead. */
+  onGuestSignIn?: () => void;
   /** The plan and its usage; absent until it has been read. */
   plan?: React.ReactNode;
   /** The discreet sync line. */
@@ -53,6 +55,7 @@ export function ConfigView({
   signingOut,
   onOpenLists,
   onSignOut,
+  onGuestSignIn,
   plan,
   sync,
   developer,
@@ -77,22 +80,36 @@ export function ConfigView({
           />
         </View>
         <FormSection title={t('configAccount')}>
-          <View style={styles.account}>
-            <Text style={styles.caption}>{t('configSignedInAs')}</Text>
-            {name !== '' && name !== email ? (
-              <Text style={styles.name}>{name}</Text>
-            ) : null}
-            <Text style={styles.email}>{email}</Text>
-          </View>
-          <View style={styles.signOut}>
-            <Button
-              variant="secondary"
-              label={t('configLogout')}
-              busyLabel={t('configSigningOut')}
-              busy={signingOut}
-              onPress={onSignOut}
-            />
-          </View>
+          {onGuestSignIn ? (
+            <>
+              <Text style={styles.email}>{t('configGuestNotice')}</Text>
+              <View style={styles.signOut}>
+                <Button
+                  label={t('configGuestSignIn')}
+                  onPress={onGuestSignIn}
+                />
+              </View>
+            </>
+          ) : (
+            <>
+              <View style={styles.account}>
+                <Text style={styles.caption}>{t('configSignedInAs')}</Text>
+                {name !== '' && name !== email ? (
+                  <Text style={styles.name}>{name}</Text>
+                ) : null}
+                <Text style={styles.email}>{email}</Text>
+              </View>
+              <View style={styles.signOut}>
+                <Button
+                  variant="secondary"
+                  label={t('configLogout')}
+                  busyLabel={t('configSigningOut')}
+                  busy={signingOut}
+                  onPress={onSignOut}
+                />
+              </View>
+            </>
+          )}
         </FormSection>
         {plan}
         {sync ? (

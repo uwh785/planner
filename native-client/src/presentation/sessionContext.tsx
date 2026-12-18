@@ -34,6 +34,7 @@ export interface SessionApi {
   login(input: LoginInput): Promise<AuthSession>;
   register(input: RegisterInput): Promise<AuthSession>;
   logout(): Promise<void>;
+  continueAsGuest(): Promise<void>;
   /** Reads the stored session again, e.g. after it was unreadable. */
   retryRestore(): Promise<unknown>;
 }
@@ -55,6 +56,7 @@ export function useSession(): SessionApi {
       login: input => service.login(input),
       register: input => service.register(input),
       logout: () => service.logout(),
+      continueAsGuest: () => service.continueAsGuest(),
       retryRestore: () => service.restore(),
     }),
     [service, state],

@@ -1,4 +1,5 @@
 import {
+  GuestDataMoveError,
   HttpError,
   InvalidCredentialsError,
   NetworkError,
@@ -44,6 +45,9 @@ export function authErrorMessage(
 ): string {
   if (error instanceof InvalidCredentialsError) {
     return t('authInvalidCredentials');
+  }
+  if (error instanceof GuestDataMoveError) {
+    return t('authGuestMoveFailed');
   }
   if (error instanceof NetworkError) {
     return t(

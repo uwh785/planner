@@ -20,3 +20,15 @@ export interface ActiveSession extends AuthUser {
   accessToken: string;
   refreshToken: string;
 }
+
+/** The local-only user of guest mode; real ids come from the server (usr_…). */
+export const GUEST_USER_ID = 'guest';
+
+/** What the session store keeps for a guest: no tokens, nothing to sync. */
+export const GUEST_SESSION: AuthSession = {
+  userId: GUEST_USER_ID,
+  email: '',
+  name: '',
+  accessToken: null,
+  refreshToken: null,
+};

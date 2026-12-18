@@ -5,6 +5,7 @@ import type { AppLifecycle } from '../ports/AppLifecycle';
 import type { Clock } from '../ports/Clock';
 import type { ReminderNotifier } from '../ports/ReminderNotifier';
 import type { SessionStateSource } from '../sync/SyncCoordinator';
+import { localUserId } from '../auth/sessionState';
 import { reminderAlarms } from './reminderAlarms';
 
 export interface ReminderSyncDeps {
@@ -49,7 +50,7 @@ export class ReminderSync {
 
   private async apply(): Promise<void> {
     const state = this.deps.session.state();
-    const userId = state.status === 'signedIn' ? state.user.userId : null;
+    const userId = localUserId(state);
     if (this.open !== null && this.open.userId !== userId) {
       this.unwatch?.();
       this.open = null;
