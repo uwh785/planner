@@ -125,6 +125,13 @@ func (a *App) Handler() http.Handler {
 			r.Get("/events/{id}", a.getEvent)
 			r.Put("/events/{id}", a.updateEvent)
 			r.Delete("/events/{id}", a.deleteEvent)
+
+			// Notes
+			r.Get("/notes", a.listNotes)
+			r.Post("/notes", a.createNote)
+			r.Get("/notes/{id}", a.getNote)
+			r.Put("/notes/{id}", a.updateNote)
+			r.Delete("/notes/{id}", a.deleteNote)
 		})
 	})
 
@@ -402,6 +409,10 @@ func (a *App) enforceLimit(w http.ResponseWriter, r *http.Request, resource plan
 		var usage store.TagUsage
 		usage, err = a.store.CountTagsUsage(claims.UserID)
 		active, total = usage.Active, usage.Total
+	case plan.ResourceNote:
+		var usage store.NoteUsage
+		usage, err = a.store.CountNotesUsage(claims.UserID)
+		active, total = usage.Active, usage.Total
 	}
 	if err != nil {
 		log.Printf("count %s for %s: %v", resource, claims.UserID, err)
@@ -559,10 +570,16 @@ func (a *App) planView(userID string) (model.PlanView, error) {
 		return model.PlanView{}, err
 	}
 
+	notes, err := a.store.CountNotesUsage(userID)
+	if err != nil {
+		return model.PlanView{}, err
+	}
+
 	remaining := map[string]int{
 		string(plan.ResourceTask): headroom(limits.MaxTasks, tasks),
 		string(plan.ResourceList): headroom(limits.MaxLists, lists),
 		string(plan.ResourceTag):  headroom(limits.MaxTags, tags),
+		string(plan.ResourceNote): headroom(limits.MaxNotes, notes.Active),
 	}
 	return model.PlanView{
 		Plan: string(effective),
@@ -570,11 +587,13 @@ func (a *App) planView(userID string) (model.PlanView, error) {
 			MaxTasks: limits.MaxTasks,
 			MaxLists: limits.MaxLists,
 			MaxTags:  limits.MaxTags,
+			MaxNotes: limits.MaxNotes,
 		},
 		Usage: model.PlanUsage{
 			ActiveTasks: tasks,
 			Lists:       lists,
 			Tags:        tags,
+			Notes:       notes.Active,
 		},
 		Upgrades: remaining,
 	}, nil

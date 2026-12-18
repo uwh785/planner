@@ -196,10 +196,12 @@ type PlanLimits struct {
 	MaxTasks int `json:"max_tasks"`
 	MaxLists int `json:"max_lists"`
 	MaxTags  int `json:"max_tags"`
+	MaxNotes int `json:"max_notes"`
 }
 
 type PlanUsage struct {
 	ActiveTasks int `json:"active_tasks"`
 	Lists       int `json:"lists"`
 	Tags        int `json:"tags"`
+	Notes       int `json:"notes"`
 }
