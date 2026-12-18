@@ -58,6 +58,14 @@ export interface ClassSessionRow extends SyncColumns {
   color: string;
 }
 
+export interface NoteRow extends SyncColumns {
+  note_id: string;
+  parent_id: string | null;
+  title: string;
+  body: string;
+  created_at: number;
+}
+
 export interface EventRow extends SyncColumns {
   event_id: string;
   title: string;

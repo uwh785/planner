@@ -1,6 +1,7 @@
 export type { SyncMeta } from './syncMeta';
 export type { ClassSession } from './classSession';
 export type { Event } from './event';
+export type { Note } from './note';
 export type { Subtask } from './subtask';
 export type { Tag, TaskTag } from './tag';
 export type { Task, TaskStatus, Priority, TimerState } from './task';
@@ -27,6 +28,7 @@ export {
   DEFAULT_LIST_ICON,
   normalizeClassSession,
   normalizeEvent,
+  normalizeNote,
   normalizeSubtask,
   normalizeTag,
   normalizeTask,

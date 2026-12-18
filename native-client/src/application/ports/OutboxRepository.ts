@@ -6,7 +6,8 @@ export type OutboxEntity =
   | 'tag'
   | 'task_tag'
   | 'class'
-  | 'event';
+  | 'event'
+  | 'note';
 
 /**
  * `start`, `pause` and `complete` are task timer transitions (payload

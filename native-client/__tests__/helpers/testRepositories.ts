@@ -72,4 +72,4 @@ export const rawRows = <T = Record<string, unknown>>(
   table: string,
 ) => db.query<T>(`SELECT * FROM ${table}`);
 
-export const ID_SHAPE = /^(lst|tsk|sub|tag|cls|evt)_[0-9a-f]{16}$/;
+export const ID_SHAPE = /^(lst|tsk|sub|tag|cls|evt|note)_[0-9a-f]{16}$/;

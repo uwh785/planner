@@ -1,5 +1,6 @@
 import type { ClassSession } from './classSession';
 import type { Event } from './event';
+import type { Note } from './note';
 import type { Subtask } from './subtask';
 import type { Tag } from './tag';
 import type { Task } from './task';
@@ -34,6 +35,9 @@ export const LIMITS = {
   subtaskTitle: 200,
   eventLocation: 200,
   classText: 100,
+  noteTitle: 200,
+  noteBody: 20000,
+  noteId: 64,
 } as const;
 
 export const DEFAULT_COLORS = {
@@ -153,11 +157,42 @@ export function normalizeEvent(e: Event): Event {
   };
 }
 
+/** Notes count characters (code points), like the backend's rune count. */
+function noteText(value: string, field: string, max: number): string {
+  if (value.includes('\0')) {
+    throw new ValidationError(`${field} must not contain NUL`);
+  }
+  if ([...value].length > max) {
+    throw new ValidationError(`${field} must be ${max} characters or fewer`, {
+      code: 'tooLong',
+      field,
+      max,
+    });
+  }
+  return value;
+}
+
+export function normalizeNote(n: Note): Note {
+  const parentId = n.parentId === '' ? null : n.parentId;
+  if (n.id.length > LIMITS.noteId || (parentId?.length ?? 0) > LIMITS.noteId) {
+    throw new ValidationError('note ids must be 64 characters or fewer');
+  }
+  if (parentId !== null && parentId === n.id) {
+    throw new ValidationError('a note cannot be its own parent');
+  }
+  return {
+    ...n,
+    parentId,
+    title: noteText(n.title.trim(), 'title', LIMITS.noteTitle),
+    body: noteText(n.body, 'body', LIMITS.noteBody),
+  };
+}
+
 /** A referenced entity does not exist (or is deleted) locally. */
 export class NotFoundError extends Error {
   constructor(
     message: string,
-    readonly entity?: 'task' | 'list' | 'subtask' | 'class' | 'event',
+    readonly entity?: 'task' | 'list' | 'subtask' | 'class' | 'event' | 'note',
   ) {
     super(message);
     this.name = 'NotFoundError';

@@ -1,6 +1,7 @@
 import type {
   ClassSession,
   Event,
+  Note,
   Subtask,
   Tag,
   Task,
@@ -82,4 +83,10 @@ export const eventPayload = (e: Event): Body => ({
   all_day: e.allDay,
   remind: e.remind,
   color: e.color,
+});
+
+export const notePayload = (n: Note): Body => ({
+  title: n.title,
+  body: n.body,
+  parent_id: n.parentId,
 });

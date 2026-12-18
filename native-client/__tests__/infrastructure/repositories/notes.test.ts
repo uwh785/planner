@@ -1,0 +1,91 @@
+import {
+  ID_SHAPE,
+  openTestWorld,
+  outboxRows,
+  outboxSummary,
+  type TestWorld,
+} from '../../helpers/testRepositories';
+
+let w: TestWorld;
+beforeEach(async () => {
+  w = await openTestWorld();
+});
+afterEach(() => w.db.close());
+
+describe('notes', () => {
+  it('creates a blank page and one create upsert', async () => {
+    const n = await w.notes.create({});
+    expect(n).toMatchObject({
+      title: '',
+      body: '',
+      parentId: null,
+      createdAt: w.clock.current,
+      updatedAt: w.clock.current,
+      deleted: false,
+    });
+    expect(n.id).toMatch(/^note_[0-9a-f]{16}$/);
+    expect(await w.notes.get(n.id)).toEqual(n);
+    const [entry] = await outboxRows(w.db);
+    expect(entry).toMatchObject({
+      entity: 'note',
+      op: 'upsert',
+      entity_id: n.id,
+      origin: 'create',
+    });
+    expect(JSON.parse(entry!.payload)).toEqual({
+      title: '',
+      body: '',
+      parent_id: null,
+    });
+  });
+
+  it('keeps one create entry when a pending page is edited', async () => {
+    const n = await w.notes.create({ title: 'a' });
+    w.clock.tick();
+    const saved = await w.notes.update(n.id, { title: 'b', body: 'x' });
+    expect(saved).toMatchObject({ title: 'b', body: 'x', createdAt: n.createdAt });
+    expect(saved!.updatedAt).toBe(w.clock.current);
+    const rows = await outboxRows(w.db);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ origin: 'create' });
+    expect(JSON.parse(rows[0]!.payload)).toEqual({
+      title: 'b',
+      body: 'x',
+      parent_id: null,
+    });
+  });
+
+  it('queues an update once the create was pushed', async () => {
+    const n = await w.notes.create({});
+    await w.db.execute('DELETE FROM outbox');
+    await w.notes.update(n.id, { title: 'T' });
+    const [entry] = await outboxRows(w.db);
+    expect(entry).toMatchObject({ op: 'upsert', origin: 'update' });
+  });
+
+  it('moves a page under another and back to the top', async () => {
+    const a = await w.notes.create({});
+    const b = await w.notes.create({});
+    expect((await w.notes.update(b.id, { parentId: a.id }))!.parentId).toBe(a.id);
+    expect((await w.notes.update(b.id, { parentId: null }))!.parentId).toBeNull();
+  });
+
+  it('lists live pages by creation, and hides deleted ones', async () => {
+    const a = await w.notes.create({ title: 'a' });
+    w.clock.tick();
+    const b = await w.notes.create({ title: 'b' });
+    expect((await w.notes.list()).map(n => n.id)).toEqual([a.id, b.id]);
+    expect(await w.notes.delete(a.id)).toBe(true);
+    expect(await w.notes.get(a.id)).toBeNull();
+    expect((await w.notes.list()).map(n => n.id)).toEqual([b.id]);
+  });
+
+  it('returns null when updating a missing page', async () => {
+    expect(await w.notes.update('nope', { title: 'x' })).toBeNull();
+    expect(await outboxSummary(w.db)).toEqual([]);
+  });
+
+  it('matches the shared id shape', async () => {
+    expect((await w.notes.create({})).id).toMatch(ID_SHAPE);
+  });
+});

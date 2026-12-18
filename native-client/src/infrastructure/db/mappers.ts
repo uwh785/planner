@@ -3,6 +3,7 @@ import {
   isTaskStatus,
   type ClassSession,
   type Event,
+  type Note,
   type Subtask,
   type Tag,
   type Task,
@@ -13,6 +14,7 @@ import type { PulledEvent } from '@/application/sync/parsePullResponse';
 import type {
   ClassSessionRow,
   EventRow,
+  NoteRow,
   SubtaskRow,
   TagRow,
   TaskListRow,
@@ -200,6 +202,26 @@ export const eventFromRow = (r: EventRow): Event => ({
   allDay: flag(r.all_day),
   remind: flag(r.remind),
   color: r.color,
+  updatedAt: r.updated_at,
+  deleted: flag(r.deleted),
+});
+
+export const noteToRow = (n: Note): NoteRow => ({
+  note_id: n.id,
+  parent_id: n.parentId,
+  title: n.title,
+  body: n.body,
+  created_at: n.createdAt,
+  updated_at: n.updatedAt,
+  deleted: bit(n.deleted),
+});
+
+export const noteFromRow = (r: NoteRow): Note => ({
+  id: r.note_id,
+  parentId: r.parent_id,
+  title: r.title,
+  body: r.body,
+  createdAt: r.created_at,
   updatedAt: r.updated_at,
   deleted: flag(r.deleted),
 });

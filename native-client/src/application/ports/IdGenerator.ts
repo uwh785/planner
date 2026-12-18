@@ -6,6 +6,7 @@ export const ID_PREFIXES = {
   tag: 'tag',
   classSession: 'cls',
   event: 'evt',
+  note: 'note',
 } as const;
 
 export type IdPrefix = (typeof ID_PREFIXES)[keyof typeof ID_PREFIXES];

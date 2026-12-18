@@ -21,6 +21,7 @@ const NOT_FOUND = {
   subtask: 'errorSubtaskNotFound',
   class: 'errorClassNotFound',
   event: 'eventNotFound',
+  note: 'notesNotFound',
 } as const satisfies Record<string, MessageKey>;
 
 /**

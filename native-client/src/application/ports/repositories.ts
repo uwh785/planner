@@ -1,6 +1,7 @@
 import type {
   ClassSession,
   Event,
+  Note,
   Priority,
   Subtask,
   Tag,
@@ -196,4 +197,17 @@ export interface EventRepository
   extends Repository<Event, NewEvent, EventPatch> {
   /** By start time. */
   list(): Promise<Event[]>;
+}
+
+export interface NewNote {
+  title?: string;
+  body?: string;
+  /** The page to nest under; null or omitted for a top-level page. */
+  parentId?: string | null;
+}
+export type NotePatch = Partial<NewNote>;
+
+export interface NoteRepository extends Repository<Note, NewNote, NotePatch> {
+  /** Live pages by creation time. */
+  list(): Promise<Note[]>;
 }

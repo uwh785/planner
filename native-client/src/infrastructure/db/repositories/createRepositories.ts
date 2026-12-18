@@ -8,6 +8,7 @@ import type { SyncStateRepository } from '@/application/ports/SyncStateRepositor
 import type {
   ClassSessionRepository,
   EventRepository,
+  NoteRepository,
   SubtaskRepository,
   TagRepository,
   TaskListRepository,
@@ -18,6 +19,7 @@ import { RandomIdGenerator } from '../../system/RandomIdGenerator';
 import { SystemClock } from '../../system/SystemClock';
 import { ClassSessionSqlRepository } from './ClassSessionSqlRepository';
 import { EventSqlRepository } from './EventSqlRepository';
+import { NoteSqlRepository } from './NoteSqlRepository';
 import { OutboxSqlRepository } from './OutboxSqlRepository';
 import { OutboxWriter } from './OutboxWriter';
 import { RemoteChangesApplier } from './RemoteChangesApplier';
@@ -34,6 +36,7 @@ export interface Repositories {
   tags: TagRepository;
   classSessions: ClassSessionRepository;
   events: EventRepository;
+  notes: NoteRepository;
   outbox: OutboxRepository;
   syncState: SyncStateRepository;
   remoteChanges: ApplyRemoteChanges;
@@ -81,6 +84,7 @@ export function createRepositories(
     tags: new TagSqlRepository(shared),
     classSessions: new ClassSessionSqlRepository(shared),
     events: new EventSqlRepository(shared),
+    notes: new NoteSqlRepository(shared),
     outbox: new OutboxSqlRepository(db),
     syncState: new SyncStateSqlRepository(db),
     // A pull never wakes the sync scheduler (`feed`), only the screens.
