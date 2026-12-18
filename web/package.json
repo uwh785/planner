@@ -9,7 +9,7 @@
     "preview:local": "vite preview",
     "preview": "npm run build && wrangler pages deploy build --project-name=planner-etr --branch=preview",
     "deploy": "npm run build && wrangler pages deploy build --project-name=planner-etr",
-    "test:unit": "node --test tests/unit"
+    "test:unit": "node --test tests/unit/*.test.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

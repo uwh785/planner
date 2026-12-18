@@ -24,8 +24,12 @@ export function buildTree(notes) {
   roots.forEach(mark);
   for (const n of notes) {
     if (seen.has(n.note_id)) continue;
-    roots.push(nodes.get(n.note_id));
-    mark(nodes.get(n.note_id));
+    const node = nodes.get(n.note_id);
+    // Cut the link to its parent, or the tree would loop forever.
+    const parent = nodes.get(n.parent_id);
+    parent.children = parent.children.filter(child => child !== node);
+    roots.push(node);
+    mark(node);
   }
   return roots;
 }
