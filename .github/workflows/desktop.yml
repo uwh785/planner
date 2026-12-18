@@ -63,5 +63,5 @@ jobs:
           tagName: desktop-v__VERSION__
           releaseName: Planner desktop v__VERSION__
           releaseBody: Unsigned builds. On macOS right-click the app and choose Open the first time; on Windows choose More info, then Run anyway.
-          releaseDraft: true
+          releaseDraft: false
           args: ${{ matrix.args }}
