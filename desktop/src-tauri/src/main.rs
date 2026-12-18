@@ -58,6 +58,7 @@ fn secret_delete(service: String) -> Result<(), String> {
 
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_notification::init())
         .manage(db::Databases::default())
         .invoke_handler(tauri::generate_handler![db_execute, db_close, secret_get, secret_set, secret_delete])
         .run(tauri::generate_context!())

@@ -1,10 +1,12 @@
 import React from 'react';
 import { AppRegistry } from 'react-native';
+import { ReminderSync } from '@/application/calendar/ReminderSync';
 import { LocaleService } from '@/application/i18n';
 import { bootstrapApp } from '@/infrastructure/composition/bootstrapApp';
 import { AsyncStorageLocaleStore } from '@/infrastructure/storage/AsyncStorageLocaleStore';
 import App from '@/presentation/App';
 import { StartupErrorScreen } from '@/presentation/screens/StartupErrorScreen';
+import { DesktopReminderNotifier } from './DesktopReminderNotifier';
 
 const locale = new LocaleService(new AsyncStorageLocaleStore());
 locale.restore();
@@ -13,6 +15,15 @@ locale.restore();
 const boot = bootstrapApp(import.meta.env.DEV ? { apiBaseUrl: 'http://localhost:8081' } : undefined);
 if (boot.kind === 'ready') {
   boot.services.sync.start();
+  // System notifications for the events flagged as reminders, while the app runs.
+  new ReminderSync({
+    session: boot.services.session,
+    containers: boot.services.containers,
+    locale,
+    lifecycle: boot.services.runtime.lifecycle,
+    clock: boot.services.runtime.clock,
+    notifier: new DesktopReminderNotifier(),
+  }).start();
 }
 
 function Root() {

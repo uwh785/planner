@@ -6,10 +6,12 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "test": "vitest run"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-notification": "^2.8.1",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "react-native-web": "^0.22.0"
@@ -17,6 +19,7 @@
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.1",
     "@vitejs/plugin-react": "^6.3.1",
-    "vite": "^8.4.4"
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
   }
 }
