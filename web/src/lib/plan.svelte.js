@@ -6,8 +6,8 @@ import { t } from './i18n.svelte.js';
 export const P = $state({
   loaded: false,
   plan: 'free',
-  limits: { max_tasks: 0, max_lists: 0, max_tags: 0 },
-  usage: { active_tasks: 0, lists: 0, tags: 0 },
+  limits: { max_tasks: 0, max_lists: 0, max_tags: 0, max_notes: 0 },
+  usage: { active_tasks: 0, lists: 0, tags: 0, notes: 0 },
   remaining: {}
 });
 
@@ -17,19 +17,22 @@ const isUnlimited = n => n === -1;
 const LIMIT_MESSAGE_KEY = {
   tasks: 'planLimitTasks',
   lists: 'planLimitLists',
-  tags: 'planLimitTags'
+  tags: 'planLimitTags',
+  notes: 'planLimitNotes'
 };
 
 const USAGE_KEY = {
   tasks: 'active_tasks',
   lists: 'lists',
-  tags: 'tags'
+  tags: 'tags',
+  notes: 'notes'
 };
 
 const LABEL_KEY = {
   tasks: 'planResourceTasks',
   lists: 'planResourceLists',
-  tags: 'planResourceTags'
+  tags: 'planResourceTags',
+  notes: 'planResourceNotes'
 };
 
 // loadPlan fetches the entitlement once per session. It is safe to call from
@@ -73,6 +76,7 @@ export function limitFor(resource) {
     case 'tasks': return P.limits.max_tasks;
     case 'lists': return P.limits.max_lists;
     case 'tags': return P.limits.max_tags;
+    case 'notes': return P.limits.max_notes;
     default: return -1;
   }
 }

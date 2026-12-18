@@ -60,6 +60,12 @@
           {unlimited('tags') ? `${usageLabel('tags')} · ${t('planUnlimited')}` : usageLabel('tags')}
         </span>
       </div>
+      <div class="config-item">
+        <span class="config-label">{t('planResourceNotes')}</span>
+        <span class="config-value" class:config-value-max={unlimited('notes')}>
+          {unlimited('notes') ? `${usageLabel('notes')} · ${t('planUnlimited')}` : usageLabel('notes')}
+        </span>
+      </div>
 
       {#if !isPro()}
         <a href="/#pricing" class="btn-upgrade">

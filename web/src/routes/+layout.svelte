@@ -5,7 +5,7 @@
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
   import { ModeWatcher } from 'mode-watcher';
-  import { LayoutDashboard, ListTodo, CalendarClock, CalendarDays, Settings } from '@lucide/svelte';
+  import { LayoutDashboard, ListTodo, CalendarClock, CalendarDays, NotebookText, Settings } from '@lucide/svelte';
 
   let { children } = $props();
 
@@ -20,6 +20,7 @@
     { href: '/tasks', label: t('navTasks'), icon: ListTodo },
     { href: '/schedule', label: t('navSchedule'), icon: CalendarClock },
     { href: '/calendar', label: t('navCalendar'), icon: CalendarDays },
+    { href: '/notes', label: t('navNotes'), icon: NotebookText },
     { href: '/config', label: t('navConfig'), icon: Settings }
   ]);
 
@@ -27,6 +28,7 @@
   const bareRoutes = ['/', '/login'];
   let showNav = $derived(A.token && !bareRoutes.includes(currentPath));
   let fullBleed = $derived(currentPath === '/');
+  let wide = $derived(currentPath.startsWith('/notes'));
 
   // Page name first, then the service name, so search results and tabs show both.
   const titleKeys = [
@@ -39,6 +41,7 @@
     ['/events/', 'eventEdit'],
     ['/schedule', 'navSchedule'],
     ['/calendar', 'navCalendar'],
+    ['/notes', 'navNotes'],
     ['/config', 'navConfig']
   ];
   let pageTitle = $derived.by(() => {
@@ -98,7 +101,7 @@
   </nav>
 {/if}
 
-<main class:has-nav={showNav} class:full={fullBleed}>
+<main class:has-nav={showNav} class:full={fullBleed} class:wide>
   {@render children()}
 </main>
 
@@ -242,6 +245,10 @@
   main.has-nav {
     padding-top: 76px;
     padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+
+  main.wide {
+    max-width: 1040px;
   }
 
   main.full {
