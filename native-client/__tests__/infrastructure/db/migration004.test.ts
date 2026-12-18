@@ -17,7 +17,9 @@ describe('migration 004 (notes)', () => {
   it('creates notes with blank defaults', async () => {
     await runMigrations(db, migrations);
     await db.execute('INSERT INTO notes (note_id) VALUES (?)', ['n1']);
-    const [row] = await db.query<Record<string, unknown>>('SELECT * FROM notes');
+    const [row] = await db.query<Record<string, unknown>>(
+      'SELECT * FROM notes',
+    );
     expect(row).toEqual({
       note_id: 'n1',
       parent_id: null,

@@ -1,4 +1,11 @@
-import type { ClassSession, Event, Subtask, Task, TaskList } from '@/domain';
+import type {
+  ClassSession,
+  Event,
+  Note,
+  Subtask,
+  Task,
+  TaskList,
+} from '@/domain';
 import { eventLastDayStart } from '../calendar/eventDays';
 import { monthBounds } from '../calendar/monthGrid';
 import { startOfLocalDay } from '../calendar/localDate';
@@ -7,6 +14,7 @@ import type { Clock } from '../ports/Clock';
 import type {
   ClassSessionRepository,
   EventRepository,
+  NoteRepository,
   SubtaskRepository,
   TaskFilter,
   TaskListRepository,
@@ -98,6 +106,11 @@ export interface EventsData {
   events: Event[];
 }
 
+/** Every note page, by creation. */
+export interface NotesData {
+  notes: Note[];
+}
+
 /** What one month of the calendar shows. */
 export interface CalendarMonthData {
   /** Events occupying at least one day of the month, by start time. */
@@ -117,6 +130,7 @@ export interface PlannerQuerySource {
   subtasks: SubtaskRepository;
   classSessions: ClassSessionRepository;
   events: EventRepository;
+  notes: NoteRepository;
   /** Local writes and applied pulls. */
   dataChanges: ChangeSource;
   /** "Now" for the overdue rule. */
@@ -260,6 +274,14 @@ export class PlannerQueries {
       ),
       tasks: due,
     };
+  }
+
+  async notes(): Promise<NotesData> {
+    return { notes: await this.source.notes.list() };
+  }
+
+  watchNotes(): LiveQuery<NotesData> {
+    return this.watch(() => this.notes());
   }
 
   watchEvents(): LiveQuery<EventsData> {

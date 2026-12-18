@@ -24,15 +24,21 @@ describe('NoteUseCases', () => {
 
   it('saves a patch and refuses a missing page', async () => {
     const a = await w.planner.notes.create();
-    expect(await w.planner.notes.save(a.id, { title: 'Hi', body: 'x' })).toMatchObject({
+    expect(
+      await w.planner.notes.save(a.id, { title: 'Hi', body: 'x' }),
+    ).toMatchObject({
       title: 'Hi',
       body: 'x',
     });
-    await expect(w.planner.notes.save('nope', { title: 'x' })).rejects.toMatchObject({
+    await expect(
+      w.planner.notes.save('nope', { title: 'x' }),
+    ).rejects.toMatchObject({
       name: 'NotFoundError',
       entity: 'note',
     });
-    await expect(w.planner.notes.save('nope', {})).rejects.toBeInstanceOf(NotFoundError);
+    await expect(w.planner.notes.save('nope', {})).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
   });
 
   it('removes a page with its subpages', async () => {

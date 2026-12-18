@@ -43,7 +43,11 @@ describe('notes', () => {
     const n = await w.notes.create({ title: 'a' });
     w.clock.tick();
     const saved = await w.notes.update(n.id, { title: 'b', body: 'x' });
-    expect(saved).toMatchObject({ title: 'b', body: 'x', createdAt: n.createdAt });
+    expect(saved).toMatchObject({
+      title: 'b',
+      body: 'x',
+      createdAt: n.createdAt,
+    });
     expect(saved!.updatedAt).toBe(w.clock.current);
     const rows = await outboxRows(w.db);
     expect(rows).toHaveLength(1);
@@ -66,8 +70,12 @@ describe('notes', () => {
   it('moves a page under another and back to the top', async () => {
     const a = await w.notes.create({});
     const b = await w.notes.create({});
-    expect((await w.notes.update(b.id, { parentId: a.id }))!.parentId).toBe(a.id);
-    expect((await w.notes.update(b.id, { parentId: null }))!.parentId).toBeNull();
+    expect((await w.notes.update(b.id, { parentId: a.id }))!.parentId).toBe(
+      a.id,
+    );
+    expect(
+      (await w.notes.update(b.id, { parentId: null }))!.parentId,
+    ).toBeNull();
   });
 
   it('lists live pages by creation, and hides deleted ones', async () => {

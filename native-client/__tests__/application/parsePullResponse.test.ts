@@ -95,7 +95,10 @@ describe('pulled notes', () => {
 
   it('reads valid rows, an empty title and a null parent', () => {
     const { notes } = parsePullResponse({
-      notes: [wire(), wire({ note_id: 'note_b', title: '', parent_id: 'note_a' })],
+      notes: [
+        wire(),
+        wire({ note_id: 'note_b', title: '', parent_id: 'note_a' }),
+      ],
     });
     expect(notes.invalid).toBe(0);
     expect(notes.rows).toEqual([

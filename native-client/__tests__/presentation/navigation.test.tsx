@@ -27,7 +27,14 @@ describe('the bottom tab bar', () => {
     await renderSignedIn();
     expect(
       screen.getAllByRole('tab').map(t => t.props.accessibilityLabel),
-    ).toEqual(['Dashboard', 'Tasks', 'Schedule', 'Calendar', 'Settings']);
+    ).toEqual([
+      'Dashboard',
+      'Tasks',
+      'Schedule',
+      'Calendar',
+      'Notes',
+      'Settings',
+    ]);
     expect(tab('Dashboard').props.accessibilityState).toMatchObject({
       selected: true,
     });
@@ -40,7 +47,7 @@ describe('the bottom tab bar', () => {
     await renderSignedIn({ locale: 'es' });
     expect(
       screen.getAllByRole('tab').map(t => t.props.accessibilityLabel),
-    ).toEqual(['Panel', 'Tareas', 'Horario', 'Calendario', 'Config']);
+    ).toEqual(['Panel', 'Tareas', 'Horario', 'Calendario', 'Notas', 'Config']);
   });
 
   it('opens each tab', async () => {
@@ -58,6 +65,8 @@ describe('the bottom tab bar', () => {
     expect(
       await screen.findByRole('header', { name: 'Calendar' }),
     ).toBeTruthy();
+    fireEvent.press(tab('Notes'));
+    expect(await screen.findByRole('header', { name: 'Notes' })).toBeTruthy();
     fireEvent.press(tab('Settings'));
     expect(
       await screen.findByRole('header', { name: 'Settings' }),

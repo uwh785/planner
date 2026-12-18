@@ -7,6 +7,7 @@ import {
   CalendarDays,
   LayoutDashboard,
   ListTodo,
+  NotebookText,
   Settings,
 } from '../atoms/icons';
 import { useT } from '../../i18n/I18nProvider';
@@ -19,6 +20,7 @@ const ICONS = {
   Tasks: ListTodo,
   Schedule: CalendarDays,
   Calendar,
+  Notes: NotebookText,
   Config: Settings,
 } as const;
 
@@ -27,13 +29,14 @@ const LABEL = {
   Tasks: 'navTasks',
   Schedule: 'navSchedule',
   Calendar: 'navCalendar',
+  Notes: 'navNotes',
   Config: 'navConfig',
 } as const;
 
 /** From this window width (dp) the bar becomes a navigation rail on the left. */
 export const RAIL_MIN_WIDTH = 840;
 
-/** Labels follow the system font only this far, so five fit across a phone. */
+/** Labels follow the system font only this far, so six fit across a phone. */
 const MAX_LABEL_SCALE = 1.3;
 
 const makeStyles = (t: Theme) => ({

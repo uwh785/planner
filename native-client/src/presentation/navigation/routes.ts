@@ -11,6 +11,7 @@ export type TabParamList = {
   Tasks: undefined;
   Schedule: undefined;
   Calendar: undefined;
+  Notes: undefined;
   Config: undefined;
 };
 
@@ -31,6 +32,8 @@ export type RootStackParamList = {
   ClassEdit: { classId?: string; day?: number };
   /** An event: edit `eventId`, or add one on `date` (local midnight, ms). */
   EventEdit: { eventId?: string; date?: number };
+  /** A note page: its title and text, autosaved. */
+  NoteEdit: { noteId: string };
 };
 
 export type ScreenProps<Name extends keyof RootStackParamList> =

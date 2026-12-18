@@ -433,7 +433,10 @@ describe('applying pulled notes', () => {
     const long = 'é'.repeat(20000);
     await w.remoteChanges.applyRemoteChanges({
       cursor: 1,
-      notes: [note('note_a', { body: long }), note('note_b', { parent_id: 'gone' })],
+      notes: [
+        note('note_a', { body: long }),
+        note('note_b', { parent_id: 'gone' }),
+      ],
     });
     expect((await w.notes.get('note_a'))!.body).toBe(long);
     expect((await w.notes.get('note_b'))!.parentId).toBe('gone');

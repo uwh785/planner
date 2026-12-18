@@ -21,6 +21,8 @@ import { CalendarScreen } from '../screens/CalendarScreen';
 import { ClassEditScreen } from '../screens/ClassEditScreen';
 import { ConfigScreen } from '../screens/ConfigScreen';
 import { EventEditScreen } from '../screens/EventEditScreen';
+import { NoteEditScreen } from '../screens/NoteEditScreen';
+import { NotesScreen } from '../screens/NotesScreen';
 import { ListEditScreen } from '../screens/ListEditScreen';
 import { ListsScreen } from '../screens/ListsScreen';
 import { PanelScreen } from '../screens/PanelScreen';
@@ -37,7 +39,7 @@ const Tabs = createBottomTabNavigator<TabParamList>();
 
 const renderTabBar = (props: BottomTabBarProps) => <TabBar {...props} />;
 
-/** Panel, Tasks, Schedule, Calendar and Config behind the web's mobile bottom bar. */
+/** Panel, Tasks, Schedule, Calendar, Notes and Config behind the web's mobile bottom bar. */
 function TabsNavigator() {
   const { width } = useWindowDimensions();
   return (
@@ -53,6 +55,7 @@ function TabsNavigator() {
       <Tabs.Screen name="Tasks" component={TasksScreen} />
       <Tabs.Screen name="Schedule" component={ScheduleScreen} />
       <Tabs.Screen name="Calendar" component={CalendarScreen} />
+      <Tabs.Screen name="Notes" component={NotesScreen} />
       <Tabs.Screen name="Config" component={ConfigScreen} />
     </Tabs.Navigator>
   );
@@ -119,6 +122,7 @@ export function SignedInNavigator({
             <Stack.Screen name="ListEdit" component={ListEditScreen} />
             <Stack.Screen name="ClassEdit" component={ClassEditScreen} />
             <Stack.Screen name="EventEdit" component={EventEditScreen} />
+            <Stack.Screen name="NoteEdit" component={NoteEditScreen} />
           </Stack.Navigator>
         </NavigationContainer>
       </PlannerProvider>

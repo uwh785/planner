@@ -52,7 +52,12 @@ describe('page tree', () => {
   it('visibleRows shows children only under expanded parents', () => {
     const tree = buildTree([n('a'), n('a1', 'a'), n('a1x', 'a1'), n('b')]);
     expect(
-      visibleRows(tree, {}).map(r => [r.note.id, r.depth, r.hasChildren, r.open]),
+      visibleRows(tree, {}).map(r => [
+        r.note.id,
+        r.depth,
+        r.hasChildren,
+        r.open,
+      ]),
     ).toEqual([
       ['a', 0, true, false],
       ['b', 0, false, false],

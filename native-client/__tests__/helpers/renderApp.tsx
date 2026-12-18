@@ -102,6 +102,7 @@ export async function renderSignedIn(
     taskLists: inAct(world.taskLists),
     classSessions: inAct(world.classSessions),
     events: inAct(world.events),
+    notes: inAct(world.notes),
     remoteChanges: inAct(world.remoteChanges),
   };
   return {
