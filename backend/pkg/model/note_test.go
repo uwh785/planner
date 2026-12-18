@@ -21,6 +21,11 @@ func TestValidateNote(t *testing.T) {
 		{name: "body of 20001 characters", note: Note{NoteID: "n1", Body: strings.Repeat("a", 20001)}, wantErr: true},
 		{name: "parent is the note itself", note: Note{NoteID: "n1", ParentID: ptr("n1")}, wantErr: true},
 		{name: "parent id too long", note: Note{NoteID: "n1", ParentID: ptr(strings.Repeat("p", 65))}, wantErr: true},
+		{name: "NUL in the body", note: Note{NoteID: "n1", Body: "a\x00b"}, wantErr: true},
+		{name: "NUL in the title", note: Note{NoteID: "n1", Title: "a\x00b"}, wantErr: true},
+		{name: "NUL in the parent id", note: Note{NoteID: "n1", ParentID: ptr("p\x00")}, wantErr: true},
+		{name: "note id of 64 characters", note: Note{NoteID: strings.Repeat("i", 64)}},
+		{name: "note id of 65 characters", note: Note{NoteID: strings.Repeat("i", 65)}, wantErr: true},
 		{name: "parent that does not exist is accepted", note: Note{NoteID: "n1", ParentID: ptr("gone")}},
 	}
 	for _, tt := range tests {

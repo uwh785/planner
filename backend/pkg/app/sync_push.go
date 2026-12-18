@@ -16,8 +16,9 @@ import (
 	"planner/pkg/store"
 )
 
-// maxPushChanges bounds one push batch. The body is also capped by
-// maxRequestBodyBytes, so a batch of large rows may hit 413 first.
+// maxPushChanges bounds one push batch. The body is also capped (1 MiB for
+// this route, see bodyLimitFor), so a batch of large rows, such as a dozen
+// long notes, may hit 413 first: clients must split batches by size too.
 const maxPushChanges = 200
 
 // Per-item outcomes reported by sync push.

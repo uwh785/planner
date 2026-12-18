@@ -238,8 +238,8 @@ func securityHeaders(next http.Handler) http.Handler {
 	})
 }
 
-// maxRequestBodyBytes bounds how much of a request body the server will
-// read. Without it, a client could make the database (and, via decodeJSON,
+// maxRequestBodyBytes is the default bound on how much of a request body the
+// server will read (see bodyLimitFor for the routes with a larger one). Without it, a client could make the database (and, via decodeJSON,
 // server memory) do unbounded work from a single oversized request, no
 // matter how small the per-field length limits are.
 const maxRequestBodyBytes = 64 * 1024 // 64 KiB
@@ -257,7 +257,7 @@ func bodyLimitFor(path string) int64 {
 	return maxRequestBodyBytes
 }
 
-// maxBodySize wraps the request body so reading past maxRequestBodyBytes
+// maxBodySize wraps the request body so reading past bodyLimitFor(path)
 // fails with a *http.MaxBytesError, which decodeJSONOrRespond recognizes and
 // answers with 413 instead of a generic 400.
 func maxBodySize(next http.Handler) http.Handler {

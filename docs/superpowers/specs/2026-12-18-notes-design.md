@@ -69,6 +69,8 @@ Cada parte se revisa y se publica por separado; la 2 y la 3 dependen de la 1.
 
 ## Para quien lo construya
 
-- Comprobar el tamaño máximo del cuerpo de `POST /api/sync/push` (hasta 200 cambios): con cuerpos de 20 000 caracteres el lote puede crecer mucho.
+- `POST /api/sync/push` acepta hasta 1 MiB por petición (el resto de rutas, 64 KiB): el cliente móvil debe partir los lotes por tamaño además de por número de cambios, o un lote con muchas notas largas recibe 413 completo.
+- `GET /api/notes` devuelve resúmenes sin el campo `body`; nunca se debe guardar una página construida desde un resumen.
+- Pendiente conocido: el pull manda todos los cuerpos en una respuesta (en Free son unos 400 KB; con cientos de páginas largas en Pro habría que paginar). Un `PUT` puede formar un ciclo de padres; los clientes lo muestran en la raíz.
 - Seguir el patrón de `events` en backend (`createIdempotent`, `ReplayEvent`, `guardEvent`) y en el móvil (`EventSqlRepository`, `OutboxWriter`, `RemoteChangesApplier`).
 - Las migraciones del backend solo se añaden al final y deben ser idempotentes.

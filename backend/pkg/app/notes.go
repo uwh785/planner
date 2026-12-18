@@ -23,7 +23,7 @@ func (a *App) listNotes(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if items == nil {
-		items = []model.Note{}
+		items = []model.NoteSummary{}
 	}
 	dataResp(w, http.StatusOK, items)
 }

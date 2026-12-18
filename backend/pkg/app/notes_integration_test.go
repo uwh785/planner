@@ -89,8 +89,9 @@ func TestNotesAPIIntegration(t *testing.T) {
 	}
 
 	code, out = call(a.listNotes, http.MethodGet, "", "")
-	if items := out["data"].([]any); code != http.StatusOK || len(items) != 2 || items[0].(map[string]any)["body"] != "" {
-		t.Errorf("list: status %d, %v, want 2 notes without bodies", code, out)
+	items := out["data"].([]any)
+	if _, hasBody := items[0].(map[string]any)["body"]; code != http.StatusOK || len(items) != 2 || hasBody {
+		t.Errorf("list: status %d, %v, want 2 notes with no body field", code, out)
 	}
 
 	if code, _ = call(a.deleteNote, http.MethodDelete, "n_root", ""); code != http.StatusOK {

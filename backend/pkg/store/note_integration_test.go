@@ -38,8 +38,8 @@ func TestNotesIntegration(t *testing.T) {
 	if err != nil || len(list) != 3 {
 		t.Fatalf("ListNotes: %d notes, err %v, want 3", len(list), err)
 	}
-	if list[0].NoteID != root.NoteID || list[0].Body != "" {
-		t.Errorf("ListNotes: first = %+v, want the root without its body", list[0])
+	if list[0].NoteID != root.NoteID || list[0].Title != "Root" {
+		t.Errorf("ListNotes: first = %+v, want the root", list[0])
 	}
 
 	got, err := s.GetNote(user.UserID, root.NoteID)

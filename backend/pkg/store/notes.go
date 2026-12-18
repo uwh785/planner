@@ -19,7 +19,7 @@ func scanNote(row pgx.Row) (model.Note, error) {
 
 // ListNotes returns the user's live notes in creation order, without their
 // bodies: the page tree needs titles and parents, not text.
-func (s *Store) ListNotes(userID string) ([]model.Note, error) {
+func (s *Store) ListNotes(userID string) ([]model.NoteSummary, error) {
 	rows, err := s.pool.Query(context.Background(),
 		`SELECT user_id, note_id, parent_id, title, created_at, updated_at
 		 FROM notes WHERE user_id = $1 AND deleted = 0 ORDER BY created_at, note_id`, userID)
@@ -28,9 +28,9 @@ func (s *Store) ListNotes(userID string) ([]model.Note, error) {
 	}
 	defer rows.Close()
 
-	var items []model.Note
+	var items []model.NoteSummary
 	for rows.Next() {
-		var n model.Note
+		var n model.NoteSummary
 		if err := rows.Scan(&n.UserID, &n.NoteID, &n.ParentID, &n.Title, &n.CreatedAt, &n.UpdatedAt); err != nil {
 			return nil, err
 		}
