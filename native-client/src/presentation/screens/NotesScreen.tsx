@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { buildTree, visibleRows } from '@/application/notes/tree';
 import { Frame } from '../components/atoms/Screen';
+import { useWideLayout } from '../useWideLayout';
 import { InlineMessage } from '../components/atoms/InlineMessage';
 import { ScreenHeader } from '../components/molecules/ScreenHeader';
 import { NotesTree } from '../components/organisms/NotesTree';
@@ -43,8 +44,9 @@ export function NotesScreen({ navigation }: TabScreenProps<'Notes'>) {
     }
   }
 
+  const wide = useWideLayout();
   return (
-    <Frame>
+    <Frame wide={wide}>
       <ScreenHeader
         title={t('notesTitle')}
         actions={[{ label: t('notesNewPage'), onPress: () => add(null) }]}

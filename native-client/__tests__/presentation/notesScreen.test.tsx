@@ -24,7 +24,7 @@ describe('Notes tab', () => {
 
   it('speaks Spanish', async () => {
     await open('es');
-    expect(await screen.findByText('Todavía no tenés páginas')).toBeTruthy();
+    expect(await screen.findByText('Todavía no tienes páginas')).toBeTruthy();
   });
 
   it('lists top-level pages and hides subpages until expanded', async () => {

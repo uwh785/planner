@@ -30,16 +30,26 @@ interface TasksViewProps {
   onCompleteTask: (id: string) => void;
   onUndo: (id: string) => void;
   onOpenTask: (id: string) => void;
+  /** Cards per row; more than one on a desktop window. */
+  columns?: number;
 }
 
 interface Section {
   key: 'open' | 'completed';
-  data: readonly TaskCardModel[];
+  /** Rows of cards: one card each on a phone, `columns` on a desktop. */
+  data: readonly (readonly TaskCardModel[])[];
 }
+
+const rowsOf = (tasks: readonly TaskCardModel[], size: number) =>
+  Array.from({ length: Math.ceil(tasks.length / size) }, (_, i) =>
+    tasks.slice(i * size, i * size + size),
+  );
 
 const makeStyles = (t: Theme) => ({
   content: { paddingBottom: t.spacing.xl },
   inset: { paddingHorizontal: t.spacing.lg },
+  row: { flexDirection: 'row' as const, gap: t.spacing.sm },
+  cell: { flex: 1, minWidth: 0 },
   heading: {
     ...t.typography.callout,
     color: t.colors.textMuted,
@@ -99,20 +109,24 @@ export function TasksView({
   onCompleteTask,
   onUndo,
   onOpenTask,
+  columns = 1,
 }: TasksViewProps) {
   const t = useT();
   const styles = useStyles(makeStyles);
   const expanded = completedMode === 'open' || completedExpanded;
-  const sections: Section[] = [{ key: 'open', data: open }];
+  const sections: Section[] = [{ key: 'open', data: rowsOf(open, columns) }];
   if (completedMode !== 'none' && completedTotal > 0) {
-    sections.push({ key: 'completed', data: expanded ? completed : [] });
+    sections.push({
+      key: 'completed',
+      data: expanded ? rowsOf(completed, columns) : [],
+    });
   }
   const nothingAtAll =
     open.length === 0 && (completedMode === 'none' || completedTotal === 0);
   return (
-    <SectionList<TaskCardModel, Section>
+    <SectionList<readonly TaskCardModel[], Section>
       sections={sections}
-      keyExtractor={task => task.id}
+      keyExtractor={row => row[0]?.id ?? ''}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={styles.content}
       stickySectionHeadersEnabled={false}
@@ -158,17 +172,25 @@ export function TasksView({
           </Pressable>
         );
       }}
-      renderItem={({ item }) => (
-        <View style={styles.inset}>
-          <TaskCard
-            task={item}
-            completing={completing.has(item.id)}
-            onOpen={() => onOpenTask(item.id)}
-            onStart={() => onStartTask(item.id)}
-            onPause={() => onPauseTask(item.id)}
-            onComplete={() => onCompleteTask(item.id)}
-            onUndo={() => onUndo(item.id)}
-          />
+      renderItem={({ item: row }) => (
+        <View style={[styles.inset, styles.row]}>
+          {Array.from({ length: columns }, (_, i) => row[i]).map((task, i) => {
+            return (
+              <View key={task?.id ?? `gap${i}`} style={styles.cell}>
+                {task ? (
+                  <TaskCard
+                    task={task}
+                    completing={completing.has(task.id)}
+                    onOpen={() => onOpenTask(task.id)}
+                    onStart={() => onStartTask(task.id)}
+                    onPause={() => onPauseTask(task.id)}
+                    onComplete={() => onCompleteTask(task.id)}
+                    onUndo={() => onUndo(task.id)}
+                  />
+                ) : null}
+              </View>
+            );
+          })}
         </View>
       )}
       renderSectionFooter={({ section }) => {

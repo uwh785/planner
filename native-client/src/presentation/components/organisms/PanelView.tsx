@@ -45,6 +45,8 @@ interface PanelViewProps {
   onUndo: (id: string) => void;
   /** Rendered last (the discreet sync line). */
   footer?: React.ReactNode;
+  /** A desktop window: today's agenda beside the active tasks. */
+  wide?: boolean;
 }
 
 const NONE: ReadonlySet<string> = new Set();
@@ -63,7 +65,15 @@ const makeStyles = (t: Theme) => ({
     color: t.colors.text,
     marginTop: t.spacing.xs,
   },
+  // Beside the agenda the heading lines up with the agenda's first one.
+  flush: { marginTop: 0 },
   cards: { gap: t.spacing.sm },
+  columns: {
+    flexDirection: 'row' as const,
+    alignItems: 'flex-start' as const,
+    gap: t.spacing.lg,
+  },
+  column: { flex: 1, minWidth: 0, gap: t.spacing.md },
   empty: { paddingVertical: t.spacing.lg, alignItems: 'center' as const },
   emptyTitle: {
     ...t.typography.body,
@@ -101,9 +111,64 @@ export function PanelView({
   onCompleteTask,
   onUndo,
   footer,
+  wide = false,
 }: PanelViewProps) {
   const t = useT();
   const styles = useStyles(makeStyles);
+  const agenda = [
+    reminders.length > 0 ? (
+      <Reminders
+        key="reminders"
+        reminders={reminders}
+        onOpenEvent={onOpenEvent}
+      />
+    ) : null,
+    todayEvents.length > 0 ? (
+      <TodayEvents
+        key="events"
+        events={todayEvents}
+        onOpenEvent={onOpenEvent}
+      />
+    ) : null,
+    todayClasses ? (
+      <TodayClasses
+        key="classes"
+        model={todayClasses}
+        onViewSchedule={onViewSchedule}
+      />
+    ) : null,
+  ].filter(Boolean);
+  const tasks = (
+    <>
+      <Text
+        accessibilityRole="header"
+        style={[styles.heading, wide && agenda.length > 0 && styles.flush]}
+      >
+        {t('dashboardActive')}
+      </Text>
+      {active.length === 0 ? (
+        <View style={styles.empty}>
+          <Text style={styles.emptyTitle}>{t('dashboardNoActive')}</Text>
+          <Text style={styles.emptyBody}>{t('dashboardNoActiveHint')}</Text>
+        </View>
+      ) : (
+        <View style={styles.cards}>
+          {active.map(task => (
+            <TaskCard
+              key={task.id}
+              task={task}
+              completing={completing.has(task.id)}
+              onOpen={() => onOpenTask(task.id)}
+              onStart={() => onStartTask(task.id)}
+              onPause={() => onPauseTask(task.id)}
+              onComplete={() => onCompleteTask(task.id)}
+              onUndo={() => onUndo(task.id)}
+            />
+          ))}
+        </View>
+      )}
+    </>
+  );
   return (
     <ScrollView
       contentContainerStyle={styles.content}
@@ -130,38 +195,16 @@ export function PanelView({
             tone="danger"
           />
         </View>
-        {reminders.length > 0 ? (
-          <Reminders reminders={reminders} onOpenEvent={onOpenEvent} />
-        ) : null}
-        {todayEvents.length > 0 ? (
-          <TodayEvents events={todayEvents} onOpenEvent={onOpenEvent} />
-        ) : null}
-        {todayClasses ? (
-          <TodayClasses model={todayClasses} onViewSchedule={onViewSchedule} />
-        ) : null}
-        <Text accessibilityRole="header" style={styles.heading}>
-          {t('dashboardActive')}
-        </Text>
-        {active.length === 0 ? (
-          <View style={styles.empty}>
-            <Text style={styles.emptyTitle}>{t('dashboardNoActive')}</Text>
-            <Text style={styles.emptyBody}>{t('dashboardNoActiveHint')}</Text>
+        {wide && agenda.length > 0 ? (
+          <View style={styles.columns}>
+            <View style={styles.column}>{agenda}</View>
+            <View style={styles.column}>{tasks}</View>
           </View>
         ) : (
-          <View style={styles.cards}>
-            {active.map(task => (
-              <TaskCard
-                key={task.id}
-                task={task}
-                completing={completing.has(task.id)}
-                onOpen={() => onOpenTask(task.id)}
-                onStart={() => onStartTask(task.id)}
-                onPause={() => onPauseTask(task.id)}
-                onComplete={() => onCompleteTask(task.id)}
-                onUndo={() => onUndo(task.id)}
-              />
-            ))}
-          </View>
+          <>
+            {agenda}
+            {tasks}
+          </>
         )}
         {footer}
       </View>

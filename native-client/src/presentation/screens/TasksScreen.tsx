@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Frame } from '../components/atoms/Screen';
+import { useWideLayout } from '../useWideLayout';
 import { ColorDot } from '../components/atoms/ColorDot';
 import { InlineMessage } from '../components/atoms/InlineMessage';
 import { Announcement } from '../components/molecules/Announcement';
@@ -147,9 +148,11 @@ export function TasksScreen({ navigation }: TabScreenProps<'Tasks'>) {
     </>
   );
 
+  const wide = useWideLayout();
   return (
-    <Frame>
+    <Frame wide={wide}>
       <TasksView
+        columns={wide ? 3 : 1}
         header={header}
         open={(data?.open ?? []).map(task => taskCardModel(task, now, i18n))}
         completed={(data?.completed ?? []).map(task =>

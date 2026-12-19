@@ -1,5 +1,6 @@
 import React from 'react';
 import { Frame } from '../components/atoms/Screen';
+import { useWideLayout } from '../useWideLayout';
 import { InlineMessage } from '../components/atoms/InlineMessage';
 import { ScreenHeader } from '../components/molecules/ScreenHeader';
 import { PanelView } from '../components/organisms/PanelView';
@@ -39,10 +40,12 @@ export function PanelScreen({ navigation }: TabScreenProps<'Panel'>) {
     stored.status === 'loading' || !stored.data ? null : stored.data.events;
   const header = <ScreenHeader title={t('dashboardTitle')} titleHidden />;
 
+  const wide = useWideLayout();
   return (
-    <Frame>
+    <Frame wide={wide}>
       {data ? (
         <PanelView
+          wide={wide}
           header={header}
           counts={data.counts}
           active={data.active.map(task => taskCardModel(task, now, i18n))}

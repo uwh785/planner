@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Frame } from '../components/atoms/Screen';
+import { useWideLayout } from '../useWideLayout';
 import { ScreenHeader } from '../components/molecules/ScreenHeader';
 import { CalendarView } from '../components/organisms/CalendarView';
 import { eventsOnDay } from '@/application/calendar/eventDays';
@@ -71,9 +72,11 @@ export function CalendarScreen({ navigation }: TabScreenProps<'Calendar'>) {
     setPicked(null);
   }
 
+  const wide = useWideLayout();
   return (
-    <Frame>
+    <Frame wide={wide}>
       <CalendarView
+        wide={wide}
         header={
           <ScreenHeader
             title={t('navCalendar')}

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { useWindowDimensions } from 'react-native';
 import { Frame } from '../components/atoms/Screen';
 import { ScreenHeader } from '../components/molecules/ScreenHeader';
+import { useWideLayout } from '../useWideLayout';
 import { ScheduleView } from '../components/organisms/ScheduleView';
 import { classCardModel } from '../format/classCardModel';
 import { useI18n } from '../i18n/I18nProvider';
@@ -18,8 +18,7 @@ export function ScheduleScreen({ navigation }: TabScreenProps<'Schedule'>) {
   // Opens on today; the choice is the screen's own and resets with it.
   const [day, setDay] = useState(() => weekdayOf(planner.now()));
   const classes = schedule.status === 'loading' ? null : schedule.data;
-  // From this width the whole week fits as seven columns beside the rail.
-  const wide = useWindowDimensions().width >= 1000;
+  const wide = useWideLayout();
   const week = useMemo(() => {
     if (!wide) return undefined;
     const byDay = new Map<number, ReturnType<typeof classCardModel>[]>();

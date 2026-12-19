@@ -30,6 +30,8 @@ interface CalendarViewProps {
   error?: string | null;
   notice?: { id: number; message: MessageRef } | null;
   onOpenEvent: (id: string) => void;
+  /** A desktop window: the month beside the chosen day. */
+  wide?: boolean;
 }
 
 const makeStyles = (t: Theme) => ({
@@ -42,6 +44,13 @@ const makeStyles = (t: Theme) => ({
   },
   month: { ...t.typography.headline, color: t.colors.text },
   section: { gap: t.spacing.sm },
+  columns: {
+    flexDirection: 'row' as const,
+    alignItems: 'flex-start' as const,
+    gap: t.spacing.xl,
+  },
+  monthColumn: { flex: 3, minWidth: 0, gap: t.spacing.md },
+  dayColumn: { flex: 2, minWidth: 0 },
   heading: { ...t.typography.headline, color: t.colors.text },
   day: { ...t.typography.callout, color: t.colors.textMuted },
   cards: { gap: t.spacing.sm },
@@ -71,6 +80,7 @@ export function CalendarView({
   error = null,
   notice = null,
   onOpenEvent,
+  wide = false,
 }: CalendarViewProps) {
   const t = useT();
   const styles = useStyles(makeStyles);
@@ -81,25 +91,27 @@ export function CalendarView({
     >
       {header}
       <Announcement notice={notice} />
-      <View style={styles.body}>
-        <View style={styles.nav}>
-          <IconButton
-            label={t('calendarPrevMonth')}
-            onPress={onPrevMonth}
-            icon={ChevronLeft}
-          />
-          <Text accessibilityRole="header" style={styles.month}>
-            {monthLabel}
-          </Text>
-          <IconButton
-            label={t('calendarNextMonth')}
-            onPress={onNextMonth}
-            icon={ChevronRight}
-          />
+      <View style={[styles.body, wide && styles.columns]}>
+        <View style={wide ? styles.monthColumn : styles.section}>
+          <View style={styles.nav}>
+            <IconButton
+              label={t('calendarPrevMonth')}
+              onPress={onPrevMonth}
+              icon={ChevronLeft}
+            />
+            <Text accessibilityRole="header" style={styles.month}>
+              {monthLabel}
+            </Text>
+            <IconButton
+              label={t('calendarNextMonth')}
+              onPress={onNextMonth}
+              icon={ChevronRight}
+            />
+          </View>
+          <InlineMessage kind="error" message={error} />
+          <MonthGrid weeks={weeks} onSelectDay={onSelectDay} />
         </View>
-        <InlineMessage kind="error" message={error} />
-        <MonthGrid weeks={weeks} onSelectDay={onSelectDay} />
-        <View style={styles.section}>
+        <View style={[styles.section, wide && styles.dayColumn]}>
           <Text accessibilityRole="header" style={styles.heading}>
             {t('eventsDayTitle')}
           </Text>
