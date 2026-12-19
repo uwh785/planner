@@ -22,6 +22,7 @@ const makeStyles = (t: Theme) => ({
     padding: t.spacing.lg,
     paddingVertical: t.spacing.xl,
   },
+  wide: { maxWidth: 1400 },
   top: { justifyContent: 'flex-start' as const, paddingVertical: t.spacing.md },
 });
 
@@ -29,13 +30,20 @@ const makeStyles = (t: Theme) => ({
  * Page frame: safe area and theme background. Children fill it as they like
  * (a list needs the whole height); see `Screen` for the scrolling version.
  */
-export function Frame({ children }: { children: React.ReactNode }) {
+export function Frame({
+  children,
+  wide = false,
+}: {
+  children: React.ReactNode;
+  /** Let the content use the whole window (a week grid on a desktop). */
+  wide?: boolean;
+}) {
   const styles = useStyles(makeStyles);
   const dark = useColorScheme() === 'dark';
   return (
     <SafeAreaView style={styles.root}>
       <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
-      <View style={styles.column}>{children}</View>
+      <View style={[styles.column, wide && styles.wide]}>{children}</View>
     </SafeAreaView>
   );
 }

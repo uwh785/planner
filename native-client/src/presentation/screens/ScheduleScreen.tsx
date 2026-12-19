@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useWindowDimensions } from 'react-native';
 import { Frame } from '../components/atoms/Screen';
 import { ScreenHeader } from '../components/molecules/ScreenHeader';
 import { ScheduleView } from '../components/organisms/ScheduleView';
@@ -17,6 +18,21 @@ export function ScheduleScreen({ navigation }: TabScreenProps<'Schedule'>) {
   // Opens on today; the choice is the screen's own and resets with it.
   const [day, setDay] = useState(() => weekdayOf(planner.now()));
   const classes = schedule.status === 'loading' ? null : schedule.data;
+  // From this width the whole week fits as seven columns beside the rail.
+  const wide = useWindowDimensions().width >= 1000;
+  const week = useMemo(() => {
+    if (!wide) return undefined;
+    const byDay = new Map<number, ReturnType<typeof classCardModel>[]>();
+    for (const c of [...(classes?.classes ?? [])].sort(
+      (a, b) => a.startMinute - b.startMinute,
+    )) {
+      byDay.set(c.dayOfWeek, [
+        ...(byDay.get(c.dayOfWeek) ?? []),
+        classCardModel(c),
+      ]);
+    }
+    return byDay;
+  }, [classes, wide]);
   const cards = useMemo(
     () =>
       (classes?.classes ?? [])
@@ -27,7 +43,7 @@ export function ScheduleScreen({ navigation }: TabScreenProps<'Schedule'>) {
   );
 
   return (
-    <Frame>
+    <Frame wide={wide}>
       <ScheduleView
         header={
           <ScreenHeader
@@ -49,6 +65,7 @@ export function ScheduleScreen({ navigation }: TabScreenProps<'Schedule'>) {
             : null
         }
         notice={notice}
+        week={week}
         onOpenClass={classId => navigation.navigate('ClassEdit', { classId })}
       />
     </Frame>
