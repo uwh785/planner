@@ -21,6 +21,11 @@ interface ScreenHeaderProps {
    * name is already on its tab button.
    */
   titleHidden?: boolean;
+  /**
+   * A desktop window: the title and the actions share one row and the
+   * actions are buttons, not links.
+   */
+  inline?: boolean;
 }
 
 const makeStyles = (t: Theme) => ({
@@ -44,6 +49,14 @@ const makeStyles = (t: Theme) => ({
   title: { ...t.typography.title, color: t.colors.text },
   // 1dp tall and clipped: TalkBack still reaches it, nothing is drawn.
   titleHidden: { height: 1, overflow: 'hidden' as const, opacity: 0 },
+  inlineRow: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
+    gap: t.spacing.md,
+    paddingTop: t.spacing.sm,
+  },
+  inlineActions: { flexDirection: 'row' as const, gap: t.spacing.xs },
   wrapHidden: { paddingTop: t.spacing.xs, paddingBottom: 0 },
 });
 
@@ -56,9 +69,28 @@ export function ScreenHeader({
   onBack,
   actions = [],
   titleHidden = false,
+  inline = false,
 }: ScreenHeaderProps) {
   const styles = useStyles(makeStyles);
   const t = useT();
+  if (inline && !onBack && !titleHidden) {
+    return (
+      <View style={[styles.wrap, styles.inlineRow]}>
+        <Text accessibilityRole="header" style={styles.title}>
+          {title}
+        </Text>
+        <View style={styles.inlineActions}>
+          {actions.map(action => (
+            <Button
+              key={action.label}
+              label={action.label}
+              onPress={action.onPress}
+            />
+          ))}
+        </View>
+      </View>
+    );
+  }
   return (
     <View style={[styles.wrap, titleHidden ? styles.wrapHidden : null]}>
       {onBack || actions.length > 0 ? (

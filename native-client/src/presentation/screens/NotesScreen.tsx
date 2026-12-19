@@ -48,6 +48,7 @@ export function NotesScreen({ navigation }: TabScreenProps<'Notes'>) {
   return (
     <Frame wide={wide}>
       <ScreenHeader
+        inline={wide}
         title={t('notesTitle')}
         actions={[{ label: t('notesNewPage'), onPress: () => add(null) }]}
       />

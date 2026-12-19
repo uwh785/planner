@@ -1,10 +1,12 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ScheduleView } from '../../src/presentation/components/organisms/ScheduleView';
-import type { ClassCardModel } from '../../src/presentation/format/classCardModel';
+import type { WeekClass } from '../../src/presentation/components/organisms/WeekGrid';
 import { withLocale } from '../helpers/i18n';
 
-const card = (id: string, subject: string): ClassCardModel => ({
+const card = (id: string, subject: string): WeekClass => ({
+  startMinute: 480,
+  endMinute: 540,
   id,
   subject,
   time: '08:00 – 09:00',
@@ -35,7 +37,7 @@ async function show(onChangeDay = jest.fn(), onOpenClass = jest.fn()) {
 }
 
 describe('ScheduleView week grid', () => {
-  it('shows every day Monday first, each with its own classes', async () => {
+  it('shows every day Monday first with hours down the side and its classes', async () => {
     await show();
     expect(screen.queryAllByRole('radio')).toHaveLength(0);
     const heads = [
@@ -51,7 +53,7 @@ describe('ScheduleView week grid', () => {
     expect(screen.getByText('Física')).toBeTruthy();
     expect(screen.getByText('Química')).toBeTruthy();
     expect(screen.getByText('Deep Learning')).toBeTruthy();
-    expect(screen.getAllByText('—')).toHaveLength(5);
+    expect(screen.getByText('08:00')).toBeTruthy();
     expect(
       screen.getByRole('button', { name: 'Thursday' }).props.accessibilityState
         .selected,

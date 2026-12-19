@@ -3,6 +3,7 @@ import { Frame } from '../components/atoms/Screen';
 import { ScreenHeader } from '../components/molecules/ScreenHeader';
 import { useWideLayout } from '../useWideLayout';
 import { ScheduleView } from '../components/organisms/ScheduleView';
+import type { WeekClass } from '../components/organisms/WeekGrid';
 import { classCardModel } from '../format/classCardModel';
 import { useI18n } from '../i18n/I18nProvider';
 import type { TabScreenProps } from '../navigation/routes';
@@ -21,13 +22,17 @@ export function ScheduleScreen({ navigation }: TabScreenProps<'Schedule'>) {
   const wide = useWideLayout();
   const week = useMemo(() => {
     if (!wide) return undefined;
-    const byDay = new Map<number, ReturnType<typeof classCardModel>[]>();
+    const byDay = new Map<number, WeekClass[]>();
     for (const c of [...(classes?.classes ?? [])].sort(
       (a, b) => a.startMinute - b.startMinute,
     )) {
       byDay.set(c.dayOfWeek, [
         ...(byDay.get(c.dayOfWeek) ?? []),
-        classCardModel(c),
+        {
+          ...classCardModel(c),
+          startMinute: c.startMinute,
+          endMinute: c.endMinute,
+        },
       ]);
     }
     return byDay;
@@ -46,6 +51,7 @@ export function ScheduleScreen({ navigation }: TabScreenProps<'Schedule'>) {
       <ScheduleView
         header={
           <ScreenHeader
+            inline={wide}
             title={t('scheduleTitle')}
             actions={[
               {

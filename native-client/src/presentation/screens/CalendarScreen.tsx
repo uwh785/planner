@@ -79,6 +79,7 @@ export function CalendarScreen({ navigation }: TabScreenProps<'Calendar'>) {
         wide={wide}
         header={
           <ScreenHeader
+            inline={wide}
             title={t('navCalendar')}
             actions={[
               {
