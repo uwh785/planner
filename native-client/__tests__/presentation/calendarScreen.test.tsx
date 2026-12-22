@@ -311,6 +311,28 @@ describe('add an event', () => {
     });
   });
 
+  it('counts the shortcut from the From date the user picks', async () => {
+    await openAdd();
+    fireEvent.changeText(screen.getByLabelText('Title'), 'Recharge');
+    fireEvent.press(screen.getByRole('radio', { name: 'In 30 days' }));
+    await screen.findByRole('button', { name: 'Date, Nov 21' });
+    pickNext(new Date(2026, 10, 1));
+    fireEvent.press(screen.getByRole('button', { name: 'From, Oct 22' }));
+    await screen.findByRole('button', { name: 'From, Nov 1' });
+    // The chosen shortcut follows the new start.
+    await screen.findByRole('button', { name: 'Date, Dec 1' });
+    expect(
+      screen.getByRole('radio', { name: 'In 30 days' }).props
+        .accessibilityState,
+    ).toMatchObject({ selected: true });
+    fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    await screen.findByRole('header', { name: 'Calendar' });
+    expect((await env.world.events.list())[0]).toMatchObject({
+      remind: true,
+      startAt: at(11, 1, 9),
+    });
+  });
+
   it('asks before discarding a date picked with a shortcut', async () => {
     await openAdd();
     fireEvent.press(screen.getByRole('radio', { name: 'In 90 days' }));

@@ -344,6 +344,7 @@ export const en: Record<keyof typeof es, Message> = {
   eventsUpcomingTitle: 'Upcoming events',
   dashboardTodayEvents: "Today's events",
   eventRemind: 'Remind me on the home panel',
+  eventFrom: 'From',
   eventShortcuts: 'Date shortcuts',
   eventInDays: 'In {count} days',
   reminderNotifyToday: 'It is today',

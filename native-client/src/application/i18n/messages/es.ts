@@ -342,6 +342,7 @@ export const es = {
   eventsUpcomingTitle: 'Próximos eventos',
   dashboardTodayEvents: 'Eventos de hoy',
   eventRemind: 'Recordar en inicio',
+  eventFrom: 'Desde',
   eventShortcuts: 'Atajos de fecha',
   eventInDays: 'En {count} días',
   reminderNotifyToday: 'Es hoy',

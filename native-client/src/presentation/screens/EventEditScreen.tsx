@@ -72,6 +72,8 @@ export function EventEditScreen({
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Where the "in N days" shortcuts count from; not saved.
+  const [from, setFrom] = useState(() => startOfLocalDay(planner.now()));
 
   const events = stored.status === 'loading' ? null : stored.data?.events;
 
@@ -178,13 +180,26 @@ export function EventEditScreen({
     }
   }
 
-  // A shortcut counts from today, whatever day the form is on. The new date
-  // differs from the seed, so it also makes the form dirty and the times
-  // touched.
-  function applyShortcut(days: ShortcutDays) {
-    const picked = fromDateInputValue(dateInDays(planner.now(), days));
+  // A shortcut counts from the From date (today unless picked), whatever day
+  // the form is on. The new date differs from the seed, so it also makes the
+  // form dirty and the times touched.
+  function applyShortcut(days: ShortcutDays, start = from) {
+    const picked = fromDateInputValue(dateInDays(start, days));
     if (picked !== null) {
       change({ date: picked, remind: true });
+    }
+  }
+
+  // A shortcut already chosen moves with the new From date.
+  async function pickFrom() {
+    const picked = await pickDate(new Date(from));
+    if (picked === null) {
+      return;
+    }
+    const start = startOfLocalDay(picked.getTime());
+    setFrom(start);
+    if (shortcut !== null) {
+      applyShortcut(shortcut, start);
     }
   }
 
@@ -263,7 +278,7 @@ export function EventEditScreen({
   const today = planner.now();
   const formDate = toDateInputValue(values.date);
   const shortcut =
-    SHORTCUT_DAYS.find(days => dateInDays(today, days) === formDate) ?? null;
+    SHORTCUT_DAYS.find(days => dateInDays(from, days) === formDate) ?? null;
 
   // The count runs from the form's date, so an edited event keeps counting
   // down day by day (it is recomputed against today on every render).
@@ -284,6 +299,7 @@ export function EventEditScreen({
       <EventEditForm
         values={values}
         dateText={dateText(values.date, today, i18n.locale)}
+        fromText={dateText(from, today, i18n.locale)}
         daysLeftText={daysLeftText}
         shortcut={shortcut}
         titleError={titleError}
@@ -294,6 +310,7 @@ export function EventEditScreen({
         editing={editing}
         onChange={change}
         onPickDate={pickDay}
+        onPickFrom={pickFrom}
         onShortcut={applyShortcut}
         onPickStart={() => pickClock('startTime')}
         onPickEnd={() => pickClock('endTime')}
