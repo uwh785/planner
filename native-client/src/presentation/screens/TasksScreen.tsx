@@ -10,6 +10,7 @@ import {
   type ChipOption,
 } from '../components/molecules/FilterChips';
 import { QuickAddField } from '../components/molecules/QuickAddField';
+import { Tip } from '../components/molecules/Tip';
 import { ScreenHeader } from '../components/molecules/ScreenHeader';
 import {
   TasksView,
@@ -117,6 +118,7 @@ export function TasksScreen({ navigation }: TabScreenProps<'Tasks'>) {
   const header = (
     <>
       <ScreenHeader title={t('tasksTitle')} titleHidden={landscape} />
+      <Tip id="tasks" text={t('tipTasks')} />
       <QuickAddField label={t('taskQuickAdd')} onSubmit={addTask} />
       <Announcement notice={notice} />
       <View style={landscape ? styles.row : undefined}>

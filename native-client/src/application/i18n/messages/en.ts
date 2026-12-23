@@ -441,4 +441,26 @@ export const en: Record<keyof typeof es, Message> = {
     other: '{count} changes waiting',
   },
   syncNever: 'Not synced yet',
+  // First-run introduction (app-only)
+  welcomeStep: '{step} of {total}',
+  welcome1Title: 'Your week in one place',
+  welcome1Body: 'Tasks, class schedule, events and notes, all together.',
+  welcome2Title: 'Built around your class schedule',
+  welcome2Body:
+    'Add your classes once and see them every day on the Dashboard.',
+  welcome3Title: 'Works offline',
+  welcome3Body: 'Use it without an account. Sign in and your data syncs.',
+  welcomeNext: 'Next',
+  welcomeStart: 'Get started',
+  welcomeSkip: 'Skip',
+  tipGotIt: 'Got it',
+  tipPanel:
+    "This is your day: today's classes, your active tasks and the reminders coming up.",
+  tipTasks:
+    'Type in “Add a task” and confirm it from the keyboard. Tap a task to see its details and subtasks.',
+  tipSchedule: 'Tap “Add class” to add a subject with its day, time and room.',
+  tipCalendar:
+    'Tap “New Event” to add one. “In 30 days” picks the date and the app reminds you on the Dashboard.',
+  tipNotes:
+    'Tap “New page” to start writing. Inside a page you can add subpages.',
 };

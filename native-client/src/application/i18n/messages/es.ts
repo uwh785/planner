@@ -439,4 +439,27 @@ export const es = {
     other: '{count} cambios en espera',
   },
   syncNever: 'Aún sin sincronizar',
+  // First-run introduction (app-only)
+  welcomeStep: '{step} de {total}',
+  welcome1Title: 'Tu semana en un solo lugar',
+  welcome1Body: 'Tareas, horario de clases, eventos y notas, todo junto.',
+  welcome2Title: 'Hecho para tu horario de clases',
+  welcome2Body: 'Agrega tus materias una vez y míralas cada día en el Panel.',
+  welcome3Title: 'Funciona sin internet',
+  welcome3Body:
+    'Úsala sin cuenta. Si inicias sesión, tus datos se sincronizan.',
+  welcomeNext: 'Siguiente',
+  welcomeStart: 'Empezar',
+  welcomeSkip: 'Saltar',
+  tipGotIt: 'Entendido',
+  tipPanel:
+    'Aquí ves tu día: las clases de hoy, tus tareas activas y los recordatorios que se acercan.',
+  tipTasks:
+    'Escribe en «Agregar una tarea» y confírmala con el teclado. Toca una tarea para ver sus detalles y subtareas.',
+  tipSchedule:
+    'Toca «Agregar clase» para sumar una materia con su día, hora y aula.',
+  tipCalendar:
+    'Toca «Nuevo Evento» para agregar uno. Con «En 30 días» eliges la fecha y la app te lo recuerda en el Panel.',
+  tipNotes:
+    'Toca «Nueva página» para empezar a escribir. Dentro de una página puedes crear subpáginas.',
 } as const satisfies Record<string, Message>;

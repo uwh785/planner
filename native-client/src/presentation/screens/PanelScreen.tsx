@@ -2,6 +2,7 @@ import React from 'react';
 import { Frame } from '../components/atoms/Screen';
 import { useWideLayout } from '../useWideLayout';
 import { InlineMessage } from '../components/atoms/InlineMessage';
+import { Tip } from '../components/molecules/Tip';
 import { ScreenHeader } from '../components/molecules/ScreenHeader';
 import { PanelView } from '../components/organisms/PanelView';
 import { remindersModel } from '../format/remindersModel';
@@ -38,7 +39,12 @@ export function PanelScreen({ navigation }: TabScreenProps<'Panel'>) {
   const data = dashboard.status === 'loading' ? null : dashboard.data;
   const events =
     stored.status === 'loading' || !stored.data ? null : stored.data.events;
-  const header = <ScreenHeader title={t('dashboardTitle')} titleHidden />;
+  const header = (
+    <>
+      <ScreenHeader title={t('dashboardTitle')} titleHidden />
+      <Tip id="panel" text={t('tipPanel')} />
+    </>
+  );
 
   const wide = useWideLayout();
   return (

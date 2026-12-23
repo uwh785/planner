@@ -6,8 +6,11 @@ import type { ContainerSource } from '@/application/container';
 import type { PlanSource } from '@/application/plan/PlanService';
 import type { PlannerRuntime } from '@/application/planner/createPlanner';
 import type { SyncStatusSource } from '@/application/sync/SyncStatus';
+import type { OnboardingService } from '@/application/onboarding/OnboardingService';
 import { I18nProvider } from './i18n/I18nProvider';
+import { OnboardingProvider, useOnboarding } from './onboardingContext';
 import { SessionGate } from './screens/SessionGate';
+import { WelcomeScreen } from './screens/WelcomeScreen';
 import { SessionProvider } from './sessionContext';
 import { PlanProvider } from './planContext';
 import { SyncProvider } from './syncContext';
@@ -25,6 +28,14 @@ interface AppProps {
   runtime?: PlannerRuntime;
   /** The chosen language; Spanish and not saved anywhere if omitted. */
   locale?: LocaleService;
+  /** The first-run welcome and tips; none are shown if omitted. */
+  onboarding?: OnboardingService;
+}
+
+/** The welcome, once per device, before anything else. */
+function WelcomeGate({ children }: { children: React.ReactNode }) {
+  const { show, dismiss } = useOnboarding('welcome');
+  return show ? <WelcomeScreen onDone={dismiss} /> : <>{children}</>;
 }
 
 const DEFAULT_RUNTIME: PlannerRuntime = {
@@ -44,6 +55,7 @@ function App({
   plan,
   runtime = DEFAULT_RUNTIME,
   locale,
+  onboarding,
 }: AppProps) {
   const language = useMemo(() => {
     if (locale) {
@@ -59,7 +71,11 @@ function App({
         <SyncProvider source={sync}>
           <PlanProvider source={plan}>
             <SafeAreaProvider>
-              <SessionGate containers={containers} runtime={runtime} />
+              <OnboardingProvider service={onboarding}>
+                <WelcomeGate>
+                  <SessionGate containers={containers} runtime={runtime} />
+                </WelcomeGate>
+              </OnboardingProvider>
             </SafeAreaProvider>
           </PlanProvider>
         </SyncProvider>

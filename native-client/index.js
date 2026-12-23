@@ -16,6 +16,8 @@ import { runAuthSmoke } from '@/infrastructure/composition/devAuthSmoke';
 import { runRepoSmoke } from '@/infrastructure/composition/devSmoke';
 import { runSyncSmoke } from '@/infrastructure/composition/devSyncSmoke';
 import { AsyncStorageLocaleStore } from '@/infrastructure/storage/AsyncStorageLocaleStore';
+import { AsyncStorageOnboardingStore } from '@/infrastructure/storage/AsyncStorageOnboardingStore';
+import { OnboardingService } from '@/application/onboarding/OnboardingService';
 import { AndroidReminderNotifier } from '@/infrastructure/system/AndroidReminderNotifier';
 import App from '@/presentation/App';
 import { StartupErrorScreen } from '@/presentation/screens/StartupErrorScreen';
@@ -24,6 +26,10 @@ import { name as appName } from './app.json';
 // The device's language choice, read before the first frame is drawn.
 const locale = new LocaleService(new AsyncStorageLocaleStore());
 locale.restore();
+
+// Which introductions this device has already shown.
+const onboarding = new OnboardingService(new AsyncStorageOnboardingStore());
+onboarding.restore();
 
 // Restores the stored session (no network) and opens that user's database.
 // A misconfigured build does not throw here: it registers and shows why.
@@ -64,6 +70,7 @@ AppRegistry.registerComponent(
         sync={boot.services.sync}
         plan={boot.services.plan}
         locale={locale}
+        onboarding={onboarding}
       />
     ) : (
       <StartupErrorScreen locale={locale} />

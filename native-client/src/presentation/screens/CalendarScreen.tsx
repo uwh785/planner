@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Frame } from '../components/atoms/Screen';
 import { useWideLayout } from '../useWideLayout';
+import { Tip } from '../components/molecules/Tip';
 import { ScreenHeader } from '../components/molecules/ScreenHeader';
 import { CalendarView } from '../components/organisms/CalendarView';
 import { eventsOnDay } from '@/application/calendar/eventDays';
@@ -78,17 +79,20 @@ export function CalendarScreen({ navigation }: TabScreenProps<'Calendar'>) {
       <CalendarView
         wide={wide}
         header={
-          <ScreenHeader
-            inline={wide}
-            title={t('navCalendar')}
-            actions={[
-              {
-                label: t('eventNew'),
-                onPress: () =>
-                  navigation.navigate('EventEdit', { date: selected }),
-              },
-            ]}
-          />
+          <>
+            <ScreenHeader
+              inline={wide}
+              title={t('navCalendar')}
+              actions={[
+                {
+                  label: t('eventNew'),
+                  onPress: () =>
+                    navigation.navigate('EventEdit', { date: selected }),
+                },
+              ]}
+            />
+            <Tip id="calendar" text={t('tipCalendar')} />
+          </>
         }
         monthLabel={`${names[month]} ${year}`}
         onPrevMonth={() => move(-1)}

@@ -3,6 +3,7 @@ import { buildTree, visibleRows } from '@/application/notes/tree';
 import { Frame } from '../components/atoms/Screen';
 import { useWideLayout } from '../useWideLayout';
 import { InlineMessage } from '../components/atoms/InlineMessage';
+import { Tip } from '../components/molecules/Tip';
 import { ScreenHeader } from '../components/molecules/ScreenHeader';
 import { NotesTree } from '../components/organisms/NotesTree';
 import { errorSentence } from '../errorMessages';
@@ -52,6 +53,7 @@ export function NotesScreen({ navigation }: TabScreenProps<'Notes'>) {
         title={t('notesTitle')}
         actions={[{ label: t('notesNewPage'), onPress: () => add(null) }]}
       />
+      <Tip id="notes" text={t('tipNotes')} />
       {error ? <InlineMessage kind="error" message={error} /> : null}
       {live.status === 'error' && !data ? (
         <InlineMessage kind="error" message={t('notesLoadError')} />

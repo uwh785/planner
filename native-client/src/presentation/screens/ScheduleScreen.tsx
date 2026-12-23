@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Frame } from '../components/atoms/Screen';
+import { Tip } from '../components/molecules/Tip';
 import { ScreenHeader } from '../components/molecules/ScreenHeader';
 import { useWideLayout } from '../useWideLayout';
 import { ScheduleView } from '../components/organisms/ScheduleView';
@@ -50,16 +51,19 @@ export function ScheduleScreen({ navigation }: TabScreenProps<'Schedule'>) {
     <Frame wide={wide}>
       <ScheduleView
         header={
-          <ScreenHeader
-            inline={wide}
-            title={t('scheduleTitle')}
-            actions={[
-              {
-                label: t('scheduleAddClass'),
-                onPress: () => navigation.navigate('ClassEdit', { day }),
-              },
-            ]}
-          />
+          <>
+            <ScreenHeader
+              inline={wide}
+              title={t('scheduleTitle')}
+              actions={[
+                {
+                  label: t('scheduleAddClass'),
+                  onPress: () => navigation.navigate('ClassEdit', { day }),
+                },
+              ]}
+            />
+            <Tip id="schedule" text={t('tipSchedule')} />
+          </>
         }
         day={day}
         onChangeDay={setDay}
