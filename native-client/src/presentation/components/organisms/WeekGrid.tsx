@@ -30,9 +30,9 @@ const GUTTER = 56;
 const SHORT_BLOCK = 52;
 
 const pad = (hour: number) => `${String(hour).padStart(2, '0')}:00`;
-/** The class color at low opacity, for the block's fill. */
+/** The class color at 12% alpha, for the block's fill: muted caption text stays at 4.5:1 or more on every class color in both themes. */
 const tint = (color: string) =>
-  /^#[0-9a-f]{6}$/i.test(color) ? `${color}2e` : undefined;
+  /^#[0-9a-f]{6}$/i.test(color) ? `${color}1f` : undefined;
 
 const makeStyles = (t: Theme) => ({
   heads: { flexDirection: 'row' as const, paddingLeft: GUTTER },

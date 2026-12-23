@@ -475,7 +475,7 @@
       "kind": "card",
       "description": "One class in the wide Schedule timetable: a tinted block with a full 1dp edge in the class color, as tall as the class lasts.",
       "html": "<button class=\"ds-tt-block\" aria-label=\"FÍSICA, 09:00 – 10:30, A1\"><span class=\"ds-tt-subject\">FÍSICA</span><span class=\"ds-tt-detail\">09:00 – 10:30</span><span class=\"ds-tt-detail\">A1</span></button>",
-      "css": ".ds-tt-block{display:flex;flex-direction:column;align-items:flex-start;width:140px;height:96px;padding:6px 8px;border-radius:8px;border:1px solid #0a84ff;background:#0a84ff2e;font-family:system-ui,sans-serif;text-align:left;cursor:pointer;overflow:hidden}.ds-tt-subject{font-size:13px;line-height:18px;font-weight:700;color:#000}.ds-tt-detail{font-size:13px;line-height:18px;color:#636366}.ds-tt-block:focus-visible{outline:2px solid #007aff;outline-offset:2px}.ds-tt-block:active{opacity:.7}"
+      "css": ".ds-tt-block{display:flex;flex-direction:column;align-items:flex-start;width:140px;height:96px;padding:6px 8px;border-radius:8px;border:1px solid #0a84ff;background:#0a84ff1f;font-family:system-ui,sans-serif;text-align:left;cursor:pointer;overflow:hidden}.ds-tt-subject{font-size:13px;line-height:18px;font-weight:700;color:#000}.ds-tt-detail{font-size:13px;line-height:18px;color:#636366}.ds-tt-block:focus-visible{outline:2px solid #007aff;outline-offset:2px}.ds-tt-block:active{opacity:.7}"
     }
   ],
   "narrative": {
