@@ -1,6 +1,6 @@
 ---
 name: Planner
-description: A calm, flat, iOS-system-colored task planner for Android that works offline.
+description: A calm, flat, iOS-system-colored planner for Android, desktop and web that works offline.
 colors:
   dark-background: "#000000"
   dark-surface: "#1c1c1e"
@@ -281,19 +281,19 @@ components:
 
 # Design System: Planner
 
-## 1. Overview
+## Overview
 
 **Creative North Star: "The Quiet Notebook"**
 
-Planner is a notebook you can open in a basement classroom or on a plane: flat paper-like surfaces, one blue accent, plain words. It reuses the web app's palette on purpose, the iOS system colors, so a person who uses both sees one product. PRODUCT.md asks for "calm, minimal, light" and for a screen that "lowers the user's stress, not adds to it". Every rule below serves that line: show one main thing per screen, let empty space do work, and keep color for the few things that need to be found.
+Planner is a notebook you can open in a basement classroom or on a plane: flat paper-like surfaces, one blue accent, plain words. It reuses the web app's palette on purpose, the iOS system colors, so a person who uses both sees one product. PRODUCT.md asks for a calm, minimal, light interface that lowers the user's stress instead of adding to it. Every rule below serves that line: show one main thing per screen, let empty space do work, and keep color for the few things that need to be found.
 
 The system is restrained. Surfaces are separated by tone and a hairline, never by shadow. There is one accent, and it appears on the primary action, links and the focus ring only. Type is the platform font at a short, named scale; hierarchy comes from size and weight, not from color or decoration. Lists are grouped rows on a rounded surface, like iOS settings, with generous 16dp padding and 48dp touch height.
 
-It explicitly rejects the anti-reference in PRODUCT.md: "Dense, data-heavy apps in the style of Binance: crowded screens, many numbers and charts, heavy chrome, constant visual noise. Nothing should feel like a dashboard to monitor."
+It explicitly rejects the anti-reference in PRODUCT.md: dense, data-heavy apps in the style of Binance, with crowded screens, many numbers and charts, heavy chrome and constant visual noise. Nothing should feel like a dashboard to monitor.
 
-The app is the web app's mobile version, not a separate product (PRODUCT.md principle 2): the same bottom tab bar (Panel, Tasks, Config), the same four counters, the same task card with its countdown ring, the same words in Spanish first and English second. Where a web value fails WCAG AA it keeps its look and takes an AA-safe value from `theme.ts`, a translated word or an icon.
+The Android app, the desktop app (the same React Native screens rendered through react-native-web in Tauri) and the web app are one product, not three (PRODUCT.md principle 3): the same tabs (Panel, Tasks, Schedule, Calendar, Notes, Config), the same four counters, the same task card with its countdown ring, the same words in Spanish first and English second. One design language serves every platform; nothing is restyled per operating system. Wide desktop windows spread the same screens out (see Layout) instead of switching to another look. Where a web value fails WCAG AA it keeps its look and takes an AA-safe value from `theme.ts`, a translated word or an icon.
 
-The web palette is the brand, but a few of its light-mode values fail WCAG AA for text (the app promises AA). Those few values are darkened in the app only; the web values stay canonical for surfaces, borders and non-text accents. The measured table in section 2 is the evidence.
+The web palette is the brand, but a few of its light-mode values fail WCAG AA for text (the app promises AA). Those few values are darkened in the app only; the web values stay canonical for surfaces, borders and non-text accents. The measured table in Colors is the evidence.
 
 **Key Characteristics:**
 - Flat: tone and hairline, zero shadows.
@@ -303,7 +303,7 @@ The web palette is the brand, but a few of its light-mode values fail WCAG AA fo
 - Dark by system preference or light, both fully specified and both AA.
 - Color is never the only signal: priority, error and sync always carry text or an icon.
 
-## 2. Colors
+## Colors
 
 An iOS system palette: pure black or soft grey grounds, white or near-black surfaces, a single blue, and warm semantic colors held in reserve. Role names below match `src/presentation/theme.ts`.
 
@@ -361,9 +361,9 @@ Adjusted from the web values: light `text2` `#8e8e93` to `#636366`; light accent
 
 **The Surface 2 Rule.** Only primary text sits on Surface 2. Muted text there fails AA in dark. This holds for the priority badge and the remaining-time box too: their words use the text color, the color lives in icons and the ring.
 
-**The Active Card Rule.** The web marks an in-progress card with an accent border plus a 3dp left stripe (`border-left: 3px solid`), and an overdue card the same in red; the reference screenshot shows the stripe. The app reproduces the emphasis with the same colors on a full 1dp border all around (accent for in progress, danger for overdue, in progress wins when both apply, as in the web's CSS order), plus the status dot's shape and the words in the card. A thick one-sided stripe stays prohibited (section 6): it is the one place the app deliberately differs from the web's look, and it can be revisited if parity matters more than the rule.
+**The Active Card Rule.** The web marks an in-progress card with an accent border plus a 3dp left stripe (`border-left: 3px solid`), and an overdue card the same in red; the reference screenshot shows the stripe. The app reproduces the emphasis with the same colors on a full 1dp border all around (accent for in progress, danger for overdue, in progress wins when both apply, as in the web's CSS order), plus the status dot's shape and the words in the card. A thick one-sided stripe stays prohibited (Do's and Don'ts): it is the one place the app deliberately differs from the web's look, and it can be revisited if parity matters more than the rule.
 
-## 3. Typography
+## Typography
 
 **Font:** the platform system font (Roboto on Android), no custom family. One family keeps the app fast, native and consistent with the web's system stack.
 
@@ -383,14 +383,25 @@ Adjacent roles differ by at least 1.25 in size (30/22, 22/17, 17/13); callout si
 
 **The No Truncation Rule.** Text wraps at large font sizes. Fixed heights on text containers are prohibited; use `minHeight`.
 
-## 4. Elevation
+## Layout
+
+One column on a phone, the same screens spread out on a wide window. Widths are window widths in dp (CSS px on desktop).
+
+- **Content column:** the screen content is centered with a 640dp maximum width (`MAX_CONTENT_WIDTH`) and 16dp side padding (24dp in forms).
+- **Navigation:** a bottom tab bar under 840dp; from 840dp (`RAIL_MIN_WIDTH`) a 96dp navigation rail on the left with a hairline on its right edge.
+- **Wide layout:** from 1000dp (`WIDE_MIN_WIDTH`, `useWideLayout()`) the tab screens raise the column to 1400dp and use the room. Panel puts today's agenda (reminders, events, classes) beside the active tasks; Tasks shows the cards in three columns; Calendar puts the month (3 parts) beside the selected day's events (2 parts); Schedule shows the week timetable instead of day tabs. Screen header actions move into the title row as buttons (the inline header).
+- **Sign-in:** from 900dp a brand column (logo, tagline, three feature rows) sits beside the form card, split by a hairline; the card is at most 440dp wide. Below 900dp only the card shows.
+- **Forms fit one phone screen:** a form's fields and its Save button show without scrolling on a typical phone at the default font size. Related fields share a row (From and Date, All day and Reminder, Start and End); colors are one row of swatches. The form still scrolls when the font is large or the screen is small, so nothing is ever cut off.
+- **Rhythm:** the spacing scale is 4, 8, 12, 16, 24, 32, 48; 12dp between cards, 16dp inside them, 24dp between sections.
+
+## Elevation & Depth
 
 Flat by default, no shadows anywhere. Depth is tone: the ground is the lowest layer, Surface sits one step above it, Surface 2 one step above that. A hairline (1 device pixel) outlines grouped surfaces where the tones are close, mainly in light mode. Pressed state is a slight opacity change, not a lift. Bottom sheets and dialogs, when they arrive, are Surface on a dimmed ground with the 20dp sheet radius and no shadow.
 
 ### Named Rules
 **The Flat-By-Default Rule.** If a surface needs a shadow to be seen, change its tone or add the hairline instead. If it looks like a 2014 card, the shadow is too dark.
 
-## 5. Components
+## Components
 
 Every control is calm and obvious: rounded 10dp, 48dp tall at least, label in the body size.
 
@@ -432,7 +443,7 @@ The web's card on a phone: Surface fill, 1dp hairline border, 12dp radius, 16dp 
 ### Remaining-time box and countdown ring
 (The detail screen's larger version of this box is the timer card below.) Inside the card when the task has a duration: a Surface 2 box (8dp radius, 12dp padding) with the ring on the left and, on the right, "Time left" (caption) over the time in headline weight 700 ("1 h 58 min"). Both texts use the text color (The Surface 2 Rule). A finished task says "Completed", a task past its duration says "Time over".
 
-The ring is a 40dp SVG: a 3dp track, an arc for the time used (round caps), the percent in the middle (a check when completed). The arc color follows the web thresholds (green up to 25%, yellow to 50%, orange to 75%, red above) with the ring colors of section 2. It is drawn once per tick (every 30 seconds), never animated, so reduced motion needs no special case. It is hidden from screen readers; the box is one spoken unit ("1 h 58 min left"). At large system font sizes the ring grows with the font (up to 1.6 times) so the percent never spills out.
+The ring is a 40dp SVG: a 3dp track, an arc for the time used (round caps), the percent in the middle (a check when completed). The arc color follows the web thresholds (green up to 25%, yellow to 50%, orange to 75%, red above) with the ring colors in Colors. It is drawn once per tick (every 30 seconds), never animated, so reduced motion needs no special case. It is hidden from screen readers; the box is one spoken unit ("1 h 58 min left"). At large system font sizes the ring grows with the font (up to 1.6 times) so the percent never spills out.
 
 ### Timer actions
 The web's three buttons in their AA-safe values: Start (primary blue), Pause (orange) and Complete (green). Two variants share one set of tokens (`colors.action` in `theme.ts`).
@@ -452,13 +463,13 @@ The web's detail screen on a phone, one column: the **detail header** (Back as a
 One Panel counter: Surface fill, hairline, 12dp radius, 16dp padding, centered. The number is 28dp, weight 700; below it the label in caption muted. Four tiles in a 2 by 2 grid with 12dp gaps. The number's color follows the web (text for pending, accent text for in progress, success for completed, danger for overdue) in AA-safe values, and the tile is read as one "Pending: 3", so color is never the only signal. The Panel stays a glance: the four counters and the active tasks, nothing more.
 
 ### Tab bar
-The web's mobile bottom bar: Surface fill, a 1dp hairline on top, five equal tabs (Panel, Tasks, Schedule, Calendar, Config) with a 22dp Lucide icon over a caption label (LayoutDashboard, ListTodo, CalendarDays, Calendar, Settings). Each tab is at least 56dp tall and grows with the system font; the bar's bottom padding is the system safe-area inset. The selected tab uses accent text, a heavier label and a heavier icon stroke (so it is not color alone) and is announced as selected. No animation between tabs.
+The web's mobile bottom bar: Surface fill, a 1dp hairline on top, six equal tabs (Panel, Tasks, Schedule, Calendar, Notes, Config) with a 22dp Lucide icon over a caption label (LayoutDashboard, ListTodo, CalendarDays, Calendar, NotebookText, Settings). Each tab is at least 56dp tall and grows with the system font; the bar's bottom padding is the system safe-area inset. The selected tab uses accent text, a heavier label and a heavier icon stroke (so it is not color alone) and is announced as selected. No animation between tabs. From 840dp the same tabs stand in a 96dp rail on the left (see Layout).
 
 ### Filter chip
 The web's filter buttons as a horizontally scrolling row of 48dp-tall chips (10dp radius, 16dp padding, 8dp gaps), one choice at a time, announced as radios in a labelled group ("Filter by status", "Filter by list"). Unselected: 1dp strong border, muted label on the ground. Selected: a 2dp accent border, a Surface fill, an accent-text label in weight 700. The list row has a color dot before each list name and "All" first. The two rows sit under the quick add field.
 
 ### Day tabs and class card
-The web's Schedule on a phone, one day at a time. **Day tabs** are seven equal 48dp-tall tabs in one row, Monday first, each a single letter (L M M J V S D / M T W T F S S). They share the filter chip's rules: unselected has a 1dp strong border and a muted letter, selected a 2dp accent border, a Surface fill and an accent-text letter in weight 700; each is announced as a radio named by the full day ("Jueves", "Thursday") in a labelled group, so the letter is never the only name. The screen opens on today. The same row picks the day in the class form.
+The web's Schedule on a phone, one day at a time (below 1000dp; the wide layout shows the Week timetable instead). **Day tabs** are seven equal 48dp-tall tabs in one row, Monday first, each a single letter (L M M J V S D / M T W T F S S). They share the filter chip's rules: unselected has a 1dp strong border and a muted letter, selected a 2dp accent border, a Surface fill and an accent-text letter in weight 700; each is announced as a radio named by the full day ("Jueves", "Thursday") in a labelled group, so the letter is never the only name. The screen opens on today. The same row picks the day in the class form.
 - **Class card:** Surface, 1dp hairline, 12dp radius, 16dp padding, 4dp between lines; one 48dp-plus target that opens the class. The class color is a 16dp dot before the subject, not the web's side bar (no colored side stripe, see the Don'ts); a class with no color uses the accent. Subject in body weight 600 (wraps), then the time range ("08:00 – 09:00") and "room, teacher" in callout muted. Spoken as one label: "FÍSICA, 09:00 – 10:30, A1, Ruiz". A free day shows one muted line, "No classes this day"; Add class is the header's link action.
 - **Class form:** a subject field that suggests the subjects already used (accent-folded match, so "fis" finds "FÍSICA") as 48dp rows under the field, with a link that shows every subject; picking or typing a known subject lends its teacher and color while the user has not chosen them, and a caption says so. Start and End are two 48dp time buttons with a clock icon that open the system time dialog; an end that is not after the start shows the error under End. Color is the eight web swatches as named rows with a dot (as the list colors). Delete appears only when editing, behind a confirmation.
 
@@ -470,7 +481,7 @@ The web's Calendar on a phone. A header row has the previous and next month as 4
 - **Day cell:** at least 56dp tall (grows with the system font), 1dp hairline, control radius. The day number is callout; today has a bold accent-text number, the selected day a 2dp accent border on a Surface fill (never color alone). Under the number: up to three event chips (10 by 4dp bars in the event's color, or the accent) and up to three task dots (5dp, accent), each row ending in a muted "+N" when there are more. The marks are decorative: the cell is one spoken unit ("Oct 22, 2026, today, 2 events, 1 task"). Tapping selects the day; it does not leave the screen (the web opens the task list instead).
 - **Selected day:** under the grid, the heading "Events" with the day written out in callout muted, then one event card per event (all-day first), or one muted line, "No events this day". New Event is the header's link action and opens on the selected day.
 - **Event card:** Surface, 1dp hairline, 12dp radius, 16dp padding. The event color is a 16dp dot before the bold title (the web's color bar would be a side stripe, see the Don'ts); below, a calendar icon with the time ("All day", "09:00", "09:00 – 10:30", "09:00 – 7 mar 11:00" across days) and, when set, a map-pin icon with the location, both callout muted. One spoken label ("Dentist, 14:00 – 15:30, Clinic") and one 48dp-plus target that opens the event.
-- **Event form:** title, date (a 48dp field with a calendar icon that opens the system date dialog), an All day switch, Start and End (optional) as 48dp time buttons with a clock icon (hidden when all day; End reads "--:--" until set and has a "Clear end" link), location, notes (multiline), and the eight named color swatches (a color outside them shows as "Custom"). An end before the start shows the error under End; Delete appears only when editing, behind a confirmation.
+- **Event form:** fits one phone screen (see Layout). Title; then **From** and **Date** side by side as 48dp fields with a calendar icon that open the system date dialog. From starts on today, is not saved, and is where the "In 30 / 60 / 90 days" chips count from; a chosen chip moves with From. Under the dates, the days left ("30 days left", "Today") in callout muted, then the chips. All day and "Remind me on the home panel" share a row of two switches. Start and End (optional) as 48dp time buttons with a clock icon (hidden when all day; End reads "--:--" until set and has a "Clear end" link). Location, notes (multiline, one line tall to start, grows), and the color swatch row. An end before the start shows the error under End. When editing, Delete event and Save share the last row; Delete is behind a confirmation.
 
 ### Today's events (Panel)
 Shown on the Panel above Today's classes only when today has an event, with the heading "Today's events" and one event card each (multi-day events that cover today included, all-day first). Each card opens the event for editing.
@@ -487,11 +498,21 @@ A 48dp row above the completed cards: "Completed (3)" in callout muted and the w
 ### Radio row
 A single-choice row in a grouped list: a 22dp ring (filled dot when chosen, weight 600 label), an optional decorative marker (color dot, flag) and the label in body. 48dp tall, announced as a radio with its selected state. Used for priority, list and list color. A list color is always chosen by name ("Green"), never by swatch alone.
 
+### Color swatch row
+The compact color picker where a form must fit one screen (the event form). One row of the eight web colors (plus a "Custom" swatch first when the item has a color outside them): each swatch is an equal share of the row, 48dp tall, a 26dp dot inside a 36dp ring. The chosen swatch shows a 2dp ring in the text color, so it is not color alone. The heading names the chosen color on screen ("Color: Blue"), and each swatch is announced as a radio with its color name, so the color is never chosen by swatch alone.
+
+### Week timetable
+The Schedule in the wide layout: weekdays across (Monday first, full names as plain-text buttons; the selected day has accent text in weight 700 and a 24 by 3dp accent bar under it), hours down (64dp per hour, a 56dp gutter of hour labels in caption muted, hairline hour lines, a hairline between days). The hour range fits the classes: from the earliest start to the latest end, at least six hours (8:00 to 18:00 when empty). Each class is a block as tall as it lasts, its color as a light tint (the hex color at 18% alpha, Surface 2 when not a hex) with a full 1dp edge in the same color and 8dp radius; the subject in caption 700 (two lines, one when short), then time and place in caption muted. Overlapping classes share the column in lanes. Each block is one 48dp-plus target spoken as "subject, time, place" that opens the class.
+
+### Sign-in layout and logo
+The sign-in and create-account card: segmented tabs (Sign In, Create Account) announced as tabs, a headline ("Welcome back" / "Create your account") with one muted hint line, the fields, the primary button, a prompt row ("Don't have an account? Create Account") and "Continue without signing in" as a link. On wide windows the brand column (see Layout) shows the **logo** (the Planner mark: a rounded square in a blue gradient with a white "P" and a check, from `web/static/logo.svg`), the app name, a tagline and three feature rows (icon, title, one muted line).
+
 ### Quick add field
 The text field component with the label always visible ("Add a task", "Add a list"; "Agregar una tarea" in Spanish), the keyboard's done key as the primary way to add, and a link-style "Add" inside the field for people who do not use the key. It clears itself on success and keeps the keyboard open for the next entry; a refusal ("Name is required") appears as the field error line.
 
 ### Screen header
 Back (link) on the left and the screen's actions (link) on the right in one wrapping row, then the Title below it. The title wraps; nothing is truncated at large text sizes. Screens change without animation.
+- **Inline header** (wide layout, tab screens without Back): one row with the Title on the left and the actions as primary buttons on the right.
 
 ### Announcement line
 One caption in muted text under the quick add field, a polite live region: "Added Buy milk", "Deleted Buy milk", "Saved Buy milk" (in the current language). It clears itself after five seconds.
@@ -502,7 +523,7 @@ Surface 2 fill, pill radius, callout label in Text color, 12dp horizontal paddin
 ### Empty state
 Centered column: a headline, one muted body line saying what belongs here, and at most one primary button. Generous 48dp spacing above. No illustrations, no jokes.
 
-## 6. Do's and Don'ts
+## Do's and Don'ts
 
 ### Do:
 - **Do** keep the web's iOS system colors as the brand and use the AA variants where text sits on the light theme (`#636366`, `#0062cc`, `#c4271c`).
@@ -516,7 +537,7 @@ Centered column: a headline, one muted body line saying what belongs here, and a
 
 ### Don't:
 - **Don't** make dense, data-heavy screens in the style of Binance: crowded screens, many numbers and charts, heavy chrome, constant visual noise. Nothing should feel like a dashboard to monitor.
-- **Don't** use shadows, glassmorphism, gradients or gradient text.
+- **Don't** use shadows, glassmorphism, gradients or gradient text. The one exception is the logo, a brand asset that keeps its blue gradient.
 - **Don't** use a colored side stripe (`border-left` greater than 1px) on cards, notices or rows, even though the web's active card has one (The Active Card Rule).
 - **Don't** dim a card with opacity to say it is done; text contrast would drop below AA.
 - **Don't** put green, yellow or the web orange `#ff9500` into text on light grounds; they fail AA.

@@ -277,7 +277,13 @@ export function EventEditForm({
         multiline
         onChangeText={description => onChange({ description })}
       />
-      <FormSection title={t('eventColor')}>
+      <FormSection
+        title={`${t('eventColor')}: ${
+          swatches.find(
+            s => s.value.toLowerCase() === values.color.toLowerCase(),
+          )?.label ?? t('colorCustom')
+        }`}
+      >
         <View accessibilityRole="radiogroup" style={styles.swatches}>
           {swatches.map(swatch => {
             const selected =

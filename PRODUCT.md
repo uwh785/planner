@@ -61,7 +61,14 @@ offline, on any of their devices.
 - Language: Spanish by default, English available. Spanish copy addresses the
   person with **tú**, never voseo (no "borrá", "revisá").
 - Logo: rounded square with a "P" and a check mark
-  (`native-client/src/presentation/components/atoms/Logo.tsx`).
+  (`web/static/logo.svg`, drawn in
+  `native-client/src/presentation/components/atoms/Logo.tsx`).
+- Personality: calm, minimal, light. The interface lowers the user's stress
+  instead of adding to it: quiet surfaces, generous space, restrained color,
+  gentle reminders. Voice is plain and short, with no exclamation marks.
+- Anti-reference: dense, data-heavy apps in the style of Binance: crowded
+  screens, many numbers and charts, heavy chrome, constant visual noise. The
+  Panel is a glance, not a console to monitor.
 
 ## Evidence on Hand
 
@@ -74,14 +81,22 @@ offline, on any of their devices.
 1. One place for the whole day: a new feature joins the existing views instead
    of becoming a separate tool.
 2. Offline is the normal case: every action works and is kept without a
-   connection or an account.
+   connection or an account; sync status is present but discreet, never a
+   blocking alert.
 3. The same product everywhere: a person moving between phone, desktop and
    web finds the same screens, words and behavior.
-4. Glanceable first: the next thing due, today's classes and days left read at
-   a glance before any tapping.
+4. Calm over dense: one main thing per screen, and empty space does work.
+5. Capture in seconds: creating and completing a task takes the fewest
+   possible taps.
+6. Reminders inform without shouting: notifications and overdue states are
+   clear and polite, not alarming.
 
 ## Accessibility & Inclusion
 
+- WCAG 2.1 AA is the baseline, not a later pass: text contrast at least 4.5:1
+  (3:1 for large text and UI edges).
 - Screen reader support (TalkBack): every control has a spoken label and role.
-- Touch targets at least 44 dp.
-- Selection never shown by color alone.
+- Touch targets at least 48 dp.
+- Text follows the system font size setting; reduced motion is honored.
+- No information by color alone (overdue, priority, sync state and selection
+  also use text or an icon).

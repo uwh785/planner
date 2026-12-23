@@ -92,7 +92,7 @@ Auth is the backend's own: `register`, `login`, `refresh`, `logout` under `/api/
 
 ## Design
 
-The visual system is written up in [`DESIGN.md`](DESIGN.md) (Stitch format; `DESIGN.json` is its sidecar). It reuses the web app's iOS system palette, with a few darker light-mode values so every text pairing meets WCAG AA, and follows the web's mobile screens (tab bar, stat tiles, task card with countdown ring, filter chips). Icons are Lucide (`lucide-react-native` over `react-native-svg`), imported one by one in `components/atoms/icons.ts`. The tokens (colors per scheme, spacing, radii, type scale, 48dp touch size) live in `src/presentation/theme.ts`, and `__tests__/presentation/theme.test.ts` asserts the contrast of every pairing. Components read tokens only from that module.
+The visual system is written up in [`DESIGN.md`](../DESIGN.md) at the repository root (Stitch format; `.impeccable/design.json` is its sidecar). It reuses the web app's iOS system palette, with a few darker light-mode values so every text pairing meets WCAG AA, and follows the web's mobile screens (tab bar, stat tiles, task card with countdown ring, filter chips). Icons are Lucide (`lucide-react-native` over `react-native-svg`), imported one by one in `components/atoms/icons.ts`. The tokens (colors per scheme, spacing, radii, type scale, 48dp touch size) live in `src/presentation/theme.ts`, and `__tests__/presentation/theme.test.ts` asserts the contrast of every pairing. Components read tokens only from that module.
 
 ## Configuration
 
@@ -104,4 +104,4 @@ The API origin is chosen in `src/infrastructure/config/apiConfig.ts`:
 
 ## Backend
 
-Talks to the Planner backend (the sibling `backend/` directory of this repository) through `/api/auth/*` and `/api/sync*`. See `PRODUCT.md` for product context.
+Talks to the Planner backend (the sibling `backend/` directory of this repository) through `/api/auth/*` and `/api/sync*`. See [`PRODUCT.md`](../PRODUCT.md) at the repository root for product context.

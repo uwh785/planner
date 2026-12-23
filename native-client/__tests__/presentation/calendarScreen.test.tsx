@@ -180,7 +180,10 @@ describe('add an event', () => {
     fireEvent.changeText(screen.getByLabelText('Title'), '  Concert ');
     fireEvent.changeText(screen.getByLabelText('Location (optional)'), ' Hall ');
     fireEvent.changeText(screen.getByLabelText('Notes (optional)'), 'Bring tickets');
+    // The chosen color is named on screen, not shown by the swatch alone.
+    expect(screen.getByRole('header', { name: 'Color: Blue' })).toBeTruthy();
     fireEvent.press(screen.getByRole('radio', { name: 'Red' }));
+    expect(screen.getByRole('header', { name: 'Color: Red' })).toBeTruthy();
     fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     await screen.findByRole('header', { name: 'Calendar' });
     const [saved] = await env.world.events.list();

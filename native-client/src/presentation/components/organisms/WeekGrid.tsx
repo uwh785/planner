@@ -79,7 +79,8 @@ const makeStyles = (t: Theme) => ({
   block: {
     flex: 1,
     borderRadius: t.radii.control - 2,
-    borderLeftWidth: 3,
+    // A full edge in the class color; side stripes are not used (DESIGN.md).
+    borderWidth: 1,
     paddingHorizontal: t.spacing.xs,
     paddingVertical: t.spacing.xxs + 2,
     overflow: 'hidden' as const,
@@ -182,7 +183,7 @@ export function WeekGrid({
                     <View
                       style={[
                         styles.block,
-                        { borderLeftColor: color },
+                        { borderColor: color },
                         tint(color) ? { backgroundColor: tint(color) } : null,
                       ]}
                     >

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-23T00:00:00.000Z",
+  "generatedAt": "2026-12-23T00:30:44.278395+00:00",
   "title": "Design System: Planner",
   "extensions": {
     "colorMeta": {
@@ -215,7 +215,20 @@
         "purpose": "Pressed feedback without decorative motion."
       }
     ],
-    "breakpoints": []
+    "breakpoints": [
+      {
+        "name": "rail",
+        "value": "840px"
+      },
+      {
+        "name": "auth-two-columns",
+        "value": "900px"
+      },
+      {
+        "name": "wide",
+        "value": "1000px"
+      }
+    ]
   },
   "components": [
     {
@@ -449,70 +462,32 @@
       "description": "Small muted label over its translated value (Priority High, Status In progress).",
       "html": "<div class=\"ds-pair\"><small>Status</small><b>In progress</b></div>",
       "css": ".ds-pair small{display:block;font:400 13px/18px system-ui;color:#636366}.ds-pair b{font:600 15px/21px system-ui}"
+    },
+    {
+      "name": "Color Swatch Row",
+      "kind": "custom",
+      "description": "Compact color picker for forms that must fit one screen; the chosen color is named in the heading.",
+      "html": "<div class=\"ds-swatches\"><p class=\"ds-swatches-head\">Color: Blue</p><div class=\"ds-swatch-row\" role=\"radiogroup\"><button class=\"ds-swatch ds-swatch-on\" role=\"radio\" aria-checked=\"true\" aria-label=\"Blue\"><span style=\"background:#0a84ff\"></span></button><button class=\"ds-swatch\" role=\"radio\" aria-checked=\"false\" aria-label=\"Green\"><span style=\"background:#30d158\"></span></button><button class=\"ds-swatch\" role=\"radio\" aria-checked=\"false\" aria-label=\"Red\"><span style=\"background:#ff453a\"></span></button><button class=\"ds-swatch\" role=\"radio\" aria-checked=\"false\" aria-label=\"Orange\"><span style=\"background:#ff9f0a\"></span></button></div></div>",
+      "css": ".ds-swatches{font-family:system-ui,sans-serif;width:320px}.ds-swatches-head{margin:0 0 4px;font-size:15px;line-height:21px;font-weight:500;color:#636366}.ds-swatch-row{display:flex}.ds-swatch{flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;cursor:pointer}.ds-swatch span{display:block;width:26px;height:26px;border-radius:13px;box-sizing:content-box;border:2px solid transparent;padding:3px;background-clip:content-box}.ds-swatch-on span{border-color:#000000}.ds-swatch:focus-visible{outline:2px solid #007aff;outline-offset:2px;border-radius:10px}.ds-swatch:active{opacity:.8}"
+    },
+    {
+      "name": "Week Timetable Block",
+      "kind": "card",
+      "description": "One class in the wide Schedule timetable: a tinted block with a full 1dp edge in the class color, as tall as the class lasts.",
+      "html": "<button class=\"ds-tt-block\" aria-label=\"FÍSICA, 09:00 – 10:30, A1\"><span class=\"ds-tt-subject\">FÍSICA</span><span class=\"ds-tt-detail\">09:00 – 10:30</span><span class=\"ds-tt-detail\">A1</span></button>",
+      "css": ".ds-tt-block{display:flex;flex-direction:column;align-items:flex-start;width:140px;height:96px;padding:6px 8px;border-radius:8px;border:1px solid #0a84ff;background:#0a84ff2e;font-family:system-ui,sans-serif;text-align:left;cursor:pointer;overflow:hidden}.ds-tt-subject{font-size:13px;line-height:18px;font-weight:700;color:#000}.ds-tt-detail{font-size:13px;line-height:18px;color:#636366}.ds-tt-block:focus-visible{outline:2px solid #007aff;outline-offset:2px}.ds-tt-block:active{opacity:.7}"
     }
   ],
   "narrative": {
     "northStar": "The Quiet Notebook",
-    "overview": "Planner is a notebook you can open in a basement classroom or on a plane: flat paper-like surfaces, one blue accent, plain words. It reuses the web app's palette on purpose, the iOS system colors, so a person who uses both sees one product. PRODUCT.md asks for \"calm, minimal, light\" and for a screen that \"lowers the user's stress, not adds to it\". Every rule below serves that line: show one main thing per screen, let empty space do work, and keep color for the few things that need to be found.\n\nThe system is restrained. Surfaces are separated by tone and a hairline, never by shadow. There is one accent, and it appears on the primary action, links and the focus ring only. Type is the platform font at a short, named scale; hierarchy comes from size and weight, not from color or decoration. Lists are grouped rows on a rounded surface, like iOS settings, with generous 16dp padding and 48dp touch height.\n\nIt explicitly rejects the anti-reference in PRODUCT.md: \"Dense, data-heavy apps in the style of Binance: crowded screens, many numbers and charts, heavy chrome, constant visual noise. Nothing should feel like a dashboard to monitor.\"\n\nThe app is the web app's mobile version, not a separate product (PRODUCT.md principle 2): the same bottom tab bar (Panel, Tasks, Config), the same four counters, the same task card with its countdown ring, the same words in Spanish first and English second. Where a web value fails WCAG AA it keeps its look and takes an AA-safe value from `theme.ts`, a translated word or an icon.\n\nThe web palette is the brand, but a few of its light-mode values fail WCAG AA for text (the app promises AA). Those few values are darkened in the app only; the web values stay canonical for surfaces, borders and non-text accents. The measured table in section 2 is the evidence.",
+    "overview": "**Creative North Star: \"The Quiet Notebook\"**\n\nPlanner is a notebook you can open in a basement classroom or on a plane: flat paper-like surfaces, one blue accent, plain words. It reuses the web app's palette on purpose, the iOS system colors, so a person who uses both sees one product. PRODUCT.md asks for a calm, minimal, light interface that lowers the user's stress instead of adding to it. Every rule below serves that line: show one main thing per screen, let empty space do work, and keep color for the few things that need to be found.\n\nThe system is restrained. Surfaces are separated by tone and a hairline, never by shadow. There is one accent, and it appears on the primary action, links and the focus ring only. Type is the platform font at a short, named scale; hierarchy comes from size and weight, not from color or decoration. Lists are grouped rows on a rounded surface, like iOS settings, with generous 16dp padding and 48dp touch height.\n\nIt explicitly rejects the anti-reference in PRODUCT.md: dense, data-heavy apps in the style of Binance, with crowded screens, many numbers and charts, heavy chrome and constant visual noise. Nothing should feel like a dashboard to monitor.\n\nThe Android app, the desktop app (the same React Native screens rendered through react-native-web in Tauri) and the web app are one product, not three (PRODUCT.md principle 3): the same tabs (Panel, Tasks, Schedule, Calendar, Notes, Config), the same four counters, the same task card with its countdown ring, the same words in Spanish first and English second. One design language serves every platform; nothing is restyled per operating system. Wide desktop windows spread the same screens out (see Layout) instead of switching to another look. Where a web value fails WCAG AA it keeps its look and takes an AA-safe value from `theme.ts`, a translated word or an icon.\n\nThe web palette is the brand, but a few of its light-mode values fail WCAG AA for text (the app promises AA). Those few values are darkened in the app only; the web values stay canonical for surfaces, borders and non-text accents. The measured table in Colors is the evidence.",
     "keyCharacteristics": [
       "Flat: tone and hairline, zero shadows.",
       "One accent (iOS blue), used on at most one control per screen plus links and focus.",
       "Platform system font only, five named roles, scales with the system font setting.",
       "Grouped rows, 16dp padding, 48dp minimum touch target.",
       "Dark by system preference or light, both fully specified and both AA.",
-      "Color is never the only signal: priority, error and sync always carry text or an icon.",
-      "**System Blue** (dark `#0a84ff`, light `#007aff`): the accent. Focus ring, primary button fill in dark, non-text emphasis. In dark it is also the link color (5.76:1 on black, 4.66:1 on surface).",
-      "**Deep System Blue** (light `#0062cc`): the AA-safe light variant. Primary button fill, links and accent text on light grounds. `#007aff` is 3.60:1 on the light background and 4.02:1 on white, too weak for small text and for a white button label.",
-      "**Alert Red** (dark `#ff453a`, light `#c4271c`): error text, the error outline of a field, the destructive button label. The web red `#ff3b30` is 3.18:1 on the light background, so light mode uses the darker `#c4271c` (5.15:1).",
-      "**Amber** (dark `#ff9f0a`, light `#a85400`): the medium priority icon. The web orange `#ff9500` is 1.97:1 on light grounds; as a priority icon it needs 3:1, so light uses `#a85400`.",
-      "**Green and Yellow** (dark `#30d158` / `#ffd60a`, light `#34c759` / `#ffcc00`): decorative status dots only, canonical web values. They are never text and never the only signal; they always sit next to a word.",
-      "**Ground** (dark `#000000`, light `#f2f2f7`): screen background.",
-      "**Surface** (dark `#1c1c1e`, light `#ffffff`): grouped lists, fields, secondary buttons.",
-      "**Surface 2** (dark `#2c2c2e`, light `#e5e5ea`): notices, chips, pressed rows. Text on it is always the primary text color.",
-      "**Hairline** (dark `#38383a`, light `#d1d1d6`): separators and group outlines. Decorative, never the sole edge of a control.",
-      "**Strong Border** (dark `#6e6e73`, light `#85858a`): outline of inputs and secondary buttons, at least 3:1.",
-      "**Text** (dark `#ffffff`, light `#000000`): all primary text.",
-      "**Muted Text** (dark `#8e8e93`, light `#636366`): secondary text, captions, placeholders. Use on ground and surface, never on Surface 2 (dark `#8e8e93` is 4.27:1 there). The web light value `#8e8e93` is 2.92:1 on the ground.",
-      "**Title** (700, 30/36): one per screen, the screen name or form heading.",
-      "**Headline** (600, 22/28): section or message titles, a person's name.",
-      "**Body** (400, 17/24): reading text, field values, button labels (button labels use weight 600). Keep paragraphs to 65 to 75 characters per line, which one narrow phone column already does.",
-      "**Callout** (500, 15/21): field labels, secondary lines such as an email under a name, chip labels.",
-      "**Caption** (400, 13/18): the sync status line, field error text, small metadata.",
-      "**Shape:** gently curved (10dp), minimum 48dp by 48dp.",
-      "**Primary:** filled with the primary fill (dark `#0a84ff` with black label, light `#0062cc` with white label), label body 600. One per screen.",
-      "**Secondary:** Surface with a 1px strong border and Text label.",
-      "**Destructive:** Surface with a 1px danger outline and a danger label. Used for deleting data and other irreversible actions; never a filled red block.",
-      "**Link:** no fill, accent-text color, underlined so it is not color-only (inside the password field it is the show/hide toggle).",
-      "**States:** pressed 0.8 opacity, disabled or busy 0.6 opacity with the busy label (\"Signing in…\"); no motion.",
-      "**Style:** Surface fill, 1px strong border, 10dp radius, 48dp minimum height, 16dp inner padding. Label sits above in callout, muted. The label is always visible; a placeholder never replaces it.",
-      "**Focus:** the border becomes 2px System Blue (the accent).",
-      "**Error:** the border becomes 2px danger and a caption error line appears below the field, announced politely. The text carries the message, the color only reinforces it.",
-      "**Password field:** the same field with a trailing link-style Show or Hide control.",
-      "**Notice:** Surface 2 fill, 10dp radius, body text. Calm information such as \"Your session expired\".",
-      "**Error:** Surface fill, 1px danger outline, prefixed \"Error:\" so it never relies on color. Always a live region.",
-      "Side-stripe borders are prohibited.",
-      "**Do** keep the web's iOS system colors as the brand and use the AA variants where text sits on the light theme (`#636366`, `#0062cc`, `#c4271c`).",
-      "**Do** use the spacing scale 4, 8, 12, 16, 24, 32, 48 and 16dp as the default padding. Prefer more space over more lines.",
-      "**Do** give every touch target at least 48dp and every field a visible label.",
-      "**Do** separate surfaces with tone and a hairline; keep one accent per screen.",
-      "**Do** pair every status color with a word or an icon (overdue, priority, error, sync).",
-      "**Do** let text wrap and grow with the system font size; test at 1.5x.",
-      "**Do** keep copy short and plain with no exclamation marks. Keys the web already has keep the web's wording (Spanish first, then English); app-only copy is neutral Latin American Spanish and plain English.",
-      "**Don't** make dense, data-heavy screens in the style of Binance: crowded screens, many numbers and charts, heavy chrome, constant visual noise. Nothing should feel like a dashboard to monitor.",
-      "**Don't** use shadows, glassmorphism, gradients or gradient text.",
-      "**Don't** use a colored side stripe (`border-left` greater than 1px) on cards, notices or rows, even though the web's active card has one.",
-      "**Don't** put green, yellow or the web orange `#ff9500` into text on light grounds; they fail AA.",
-      "**Don't** use muted text on Surface 2.",
-      "**Don't** add a second font family, decorative motion, or identical card grids.",
-      "**Don't** convey state with color alone, or use em dashes in UI copy.",
-      "**Success Green** (dark `#30d158`, light `#1d7a36`): the Completed counter's number. The web green `#34c759` is 2.2:1 on white, so light mode darkens it to 5.40:1.",
-      "**Ring colors** (dark: track `#7a7a80`, green `#30d158`, yellow `#ffd60a`, orange `#ff9f0a`, red `#ff453a`; light: track `#7c7c80`, green `#1d7a36`, yellow `#7a5c00`, orange `#a85400`, red `#c4271c`): the countdown ring on Surface 2, at least 3:1 there.",
-      "**Task card:** status dot, title, priority badge, due line, description, remaining-time box; a full 1dp accent border when in progress, danger when overdue; a completed card is struck through, never dimmed.",
-      "**Tab bar:** icon over label for Panel, Tasks and Config, at least 56dp tall; the selected tab uses accent text, a heavier label and a heavier stroke.",
-      "**Stat tile:** a 28dp number over a caption label, read as one \"Pending: 3\".",
-      "**Filter chip:** 48dp chips in a scrolling row; selected has a 2dp accent border and a heavier label.",
-      "**Priority badge:** a flag icon in the priority color plus the word in the text color on Surface 2.",
-      "**Language selector:** Español and English as radio rows, each in its own language."
+      "Color is never the only signal: priority, error and sync always carry text or an icon."
     ],
     "rules": [
       {
@@ -527,7 +502,12 @@
       },
       {
         "name": "The Surface 2 Rule",
-        "body": "Only primary text sits on Surface 2. Muted text there fails AA in dark.",
+        "body": "Only primary text sits on Surface 2. Muted text there fails AA in dark. This holds for the priority badge and the remaining-time box too: their words use the text color, the color lives in icons and the ring.",
+        "section": "colors"
+      },
+      {
+        "name": "The Active Card Rule",
+        "body": "The web marks an in-progress card with an accent border plus a 3dp left stripe (`border-left: 3px solid`), and an overdue card the same in red; the reference screenshot shows the stripe. The app reproduces the emphasis with the same colors on a full 1dp border all around (accent for in progress, danger for overdue, in progress wins when both apply, as in the web's CSS order), plus the status dot's shape and the words in the card. A thick one-sided stripe stays prohibited (Do's and Don'ts): it is the one place the app deliberately differs from the web's look, and it can be revisited if parity matters more than the rule.",
         "section": "colors"
       },
       {
@@ -544,11 +524,6 @@
         "name": "The Flat-By-Default Rule",
         "body": "If a surface needs a shadow to be seen, change its tone or add the hairline instead. If it looks like a 2014 card, the shadow is too dark.",
         "section": "elevation"
-      },
-      {
-        "name": "The Active Card Rule",
-        "body": "The web marks an in-progress card with an accent border plus a 3dp left stripe, and an overdue card the same in red. The app reproduces the emphasis with the same colors on a full 1dp border all around (in progress wins when both apply), plus the status dot's shape and the words in the card. A thick one-sided stripe stays prohibited.",
-        "section": "colors"
       }
     ],
     "dos": [
@@ -558,12 +533,14 @@
       "**Do** separate surfaces with tone and a hairline; keep one accent per screen.",
       "**Do** pair every status color with a word or an icon (overdue, priority, error, sync).",
       "**Do** let text wrap and grow with the system font size; test at 1.5x.",
-      "**Do** keep copy short and plain, in sentence case, with no exclamation marks."
+      "**Do** keep copy short and plain with no exclamation marks. Keys the web already has keep the web's wording (Spanish first, then English); app-only copy is neutral Latin American Spanish (\"tú\") and plain English in sentence case.",
+      "**Do** put every word the user reads through the message catalog, so the language switch reaches it; format dates and times with `Intl` and the chosen language."
     ],
     "donts": [
       "**Don't** make dense, data-heavy screens in the style of Binance: crowded screens, many numbers and charts, heavy chrome, constant visual noise. Nothing should feel like a dashboard to monitor.",
-      "**Don't** use shadows, glassmorphism, gradients or gradient text.",
-      "**Don't** use a colored side stripe (`border-left` greater than 1px) on cards, notices or rows.",
+      "**Don't** use shadows, glassmorphism, gradients or gradient text. The one exception is the logo, a brand asset that keeps its blue gradient.",
+      "**Don't** use a colored side stripe (`border-left` greater than 1px) on cards, notices or rows, even though the web's active card has one (The Active Card Rule).",
+      "**Don't** dim a card with opacity to say it is done; text contrast would drop below AA.",
       "**Don't** put green, yellow or the web orange `#ff9500` into text on light grounds; they fail AA.",
       "**Don't** use muted text on Surface 2.",
       "**Don't** add a second font family, decorative motion, or identical card grids.",
