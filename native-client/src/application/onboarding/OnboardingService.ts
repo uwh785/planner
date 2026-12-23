@@ -79,6 +79,16 @@ export class OnboardingService {
     }
   }
 
+  /** Shows the welcome and every tip again (from Settings). Never rejects. */
+  async reset(): Promise<void> {
+    this.publish({ ready: this.snapshot.ready, seen: new Set() });
+    try {
+      await this.store.save('[]');
+    } catch {
+      // Shown again this session either way.
+    }
+  }
+
   private publish(next: OnboardingSnapshot): void {
     this.snapshot = next;
     [...this.listeners].forEach(listener => listener());

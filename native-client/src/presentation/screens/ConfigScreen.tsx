@@ -9,6 +9,7 @@ import { usePlan } from '../planContext';
 import { usePlanner } from '../plannerContext';
 import { useOpenGuestSignIn } from '../guestAccount';
 import { useSession } from '../sessionContext';
+import { useReplayOnboarding } from '../onboardingContext';
 import { useLeaveSignOutNotice } from '../signOutNotice';
 import { DevTaskButton } from './DevTaskButton';
 import { SyncStatusLine } from './SyncStatusLine';
@@ -25,6 +26,7 @@ export function ConfigScreen({ navigation }: TabScreenProps<'Config'>) {
   const leaveNotice = useLeaveSignOutNotice();
   const openGuestSignIn = useOpenGuestSignIn();
   const guest = state.status === 'guest';
+  const replayIntro = useReplayOnboarding();
   const [leaving, setLeaving] = useState(false);
   const user =
     state.status === 'signedIn' || state.status === 'expired'
@@ -63,6 +65,7 @@ export function ConfigScreen({ navigation }: TabScreenProps<'Config'>) {
         email={user?.email ?? ''}
         signingOut={leaving}
         onOpenLists={() => navigation.navigate('Lists')}
+        onReplayIntro={replayIntro ?? undefined}
         onSignOut={signOut}
         onGuestSignIn={guest ? openGuestSignIn ?? undefined : undefined}
         plan={

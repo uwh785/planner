@@ -68,3 +68,32 @@ test('skips the welcome and never shows it again', async () => {
   expect(await screen.findByTestId('tip-panel')).toBeTruthy();
   expect(screen.queryByText('Saltar')).toBeNull();
 });
+
+test('a swipe moves between the welcome steps', async () => {
+  await renderApp(new InMemoryOnboardingStore());
+  const step = await screen.findByTestId('welcome-step');
+  fireEvent(step, 'touchStart', { nativeEvent: { pageX: 300 } });
+  fireEvent(step, 'touchEnd', { nativeEvent: { pageX: 100 } });
+  expect(screen.getByText('2 de 3')).toBeTruthy();
+  fireEvent(step, 'touchStart', { nativeEvent: { pageX: 100 } });
+  fireEvent(step, 'touchEnd', { nativeEvent: { pageX: 300 } });
+  expect(screen.getByText('1 de 3')).toBeTruthy();
+});
+
+test('Settings shows the welcome and the tips again', async () => {
+  const store = new InMemoryOnboardingStore(
+    JSON.stringify([
+      'welcome',
+      'panel',
+      'tasks',
+      'schedule',
+      'calendar',
+      'notes',
+    ]),
+  );
+  await renderApp(store);
+  fireEvent.press(await screen.findByText('Config'));
+  fireEvent.press(await screen.findByText('Ver la introducción otra vez'));
+  expect(await screen.findByText('1 de 3')).toBeTruthy();
+  expect(store.value).toBe('[]');
+});

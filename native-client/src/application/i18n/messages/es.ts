@@ -451,6 +451,8 @@ export const es = {
   welcomeNext: 'Siguiente',
   welcomeStart: 'Empezar',
   welcomeSkip: 'Saltar',
+  configReplayIntro: 'Ver la introducción otra vez',
+  configReplayIntroHint: 'La bienvenida y el consejo de cada pantalla',
   tipGotIt: 'Entendido',
   tipPanel:
     'Aquí ves tu día: las clases de hoy, tus tareas activas y los recordatorios que se acercan.',

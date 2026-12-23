@@ -15,6 +15,8 @@ interface ConfigViewProps {
   email: string;
   signingOut: boolean;
   onOpenLists: () => void;
+  /** Shows the welcome and the screen tips again; absent when there are none. */
+  onReplayIntro?: () => void;
   onSignOut: () => void;
   /** Guest mode: the account section offers to sign in instead. */
   onGuestSignIn?: () => void;
@@ -54,6 +56,7 @@ export function ConfigView({
   email,
   signingOut,
   onOpenLists,
+  onReplayIntro,
   onSignOut,
   onGuestSignIn,
   plan,
@@ -78,6 +81,13 @@ export function ConfigView({
             hint={t('configListsHint')}
             onPress={onOpenLists}
           />
+          {onReplayIntro ? (
+            <NavRow
+              title={t('configReplayIntro')}
+              hint={t('configReplayIntroHint')}
+              onPress={onReplayIntro}
+            />
+          ) : null}
         </View>
         <FormSection title={t('configAccount')}>
           {onGuestSignIn ? (

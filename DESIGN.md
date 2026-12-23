@@ -524,7 +524,7 @@ Surface 2 fill, pill radius, callout label in Text color, 12dp horizontal paddin
 Centered column: a headline, one muted body line saying what belongs here, and at most one primary button. Generous 48dp spacing above. No illustrations, no jokes.
 
 ### Welcome
-Shown once per device, before sign-in: three steps (what the app holds, the class schedule, offline and guest use). Each step is a 48dp Lucide icon in accent text, a caption muted step counter ("1 of 3", so progress is not dots alone), a title header and one muted body line, then a full-width primary button (Next, Get started on the last) with a Skip link below it on the first two. No swiping and no illustrations.
+Shown once per device, before sign-in: three steps (what the app holds, the class schedule, offline and guest use). Each step is a 48dp Lucide icon in accent text, a caption muted step counter ("1 of 3", so progress is not dots alone), a title header and one muted body line, then a full-width primary button (Next, Get started on the last) with a Skip link below it on the first two. A horizontal swipe of 50dp or more also moves between steps. No illustrations. Settings has "See the introduction again", which shows the welcome and every tip once more.
 
 ### Screen tip
 The first time each main tab opens (Dashboard, Tasks, Schedule, Calendar, Notes), one Surface 2 card under the header says how to do that screen's main task in a single callout sentence, naming the control by its visible label. A secondary "Got it" button at its bottom right dismisses it for good on this device. Never more than one tip on a screen.

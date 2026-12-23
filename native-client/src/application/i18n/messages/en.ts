@@ -453,6 +453,8 @@ export const en: Record<keyof typeof es, Message> = {
   welcomeNext: 'Next',
   welcomeStart: 'Get started',
   welcomeSkip: 'Skip',
+  configReplayIntro: 'See the introduction again',
+  configReplayIntroHint: 'The welcome and the tip on each screen',
   tipGotIt: 'Got it',
   tipPanel:
     "This is your day: today's classes, your active tasks and the reminders coming up.",

@@ -32,6 +32,16 @@ export function OnboardingProvider({
   );
 }
 
+/** Shows the introductions again; null when the app has none wired. */
+export function useReplayOnboarding(): (() => void) | null {
+  const service = useContext(OnboardingContext);
+  return service
+    ? () => {
+        service.reset();
+      }
+    : null;
+}
+
 /** Whether this introduction is still to be shown, and how to dismiss it. */
 export function useOnboarding(key: OnboardingKey): {
   show: boolean;
