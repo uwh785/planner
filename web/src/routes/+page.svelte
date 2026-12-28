@@ -5,9 +5,14 @@
   import { onMount } from 'svelte';
   import { ListTodo, Timer, ListChecks, Tags, CalendarDays, LayoutDashboard, Check, Download } from '@lucide/svelte';
 
-  // Always the newest published desktop release; the file names carry the version.
-  const DESKTOP_RELEASES = 'https://github.com/uwh785/planner/releases/latest';
-  const desktopSystems = ['Windows', 'macOS', 'Linux'];
+  // shortcut: the file names carry the version, so bump DESKTOP_VERSION with each desktop release.
+  const DESKTOP_VERSION = '0.2.2';
+  const DESKTOP_DOWNLOAD = `https://github.com/uwh785/planner/releases/download/desktop-v${DESKTOP_VERSION}`;
+  const desktopDownloads = [
+    { label: 'AppImage', hint: 'landingDownloadAppImage', file: `Planner_${DESKTOP_VERSION}_amd64.AppImage` },
+    { label: '.deb', hint: 'landingDownloadDeb', file: `Planner_${DESKTOP_VERSION}_amd64.deb` },
+    { label: '.rpm', hint: 'landingDownloadRpm', file: `Planner-${DESKTOP_VERSION}-1.x86_64.rpm` }
+  ];
 
   let ready = $state(false);
 
@@ -27,7 +32,7 @@
 
   const plans = [
     { name: 'Free', price: '$0', period: 'landingPlanFreePeriod', features: 'landingPlanFreeFeatures', cta: 'landingPlanFreeCta', primary: false },
-    { name: 'Pro', price: '$9.99', period: 'landingPlanProPeriod', features: 'landingPlanProFeatures', cta: 'landingPlanProCta', primary: true }
+    { name: 'Pro', price: '$30', period: 'landingPlanProPeriod', features: 'landingPlanProFeatures', cta: 'landingPlanProCta', primary: true }
   ];
 
   function toggleLang() {
@@ -106,9 +111,10 @@
     <section id="download" class="download">
       <p class="section-subtitle">{t('landingDownloadSubtitle')}</p>
       <div class="hero-actions">
-        {#each desktopSystems as system}
-          <a href={DESKTOP_RELEASES} class="btn btn-outline cta" rel="noopener">
-            <Download size={18} /> {t('landingDownloadFor')} {system}
+        {#each desktopDownloads as download}
+          <a href="{DESKTOP_DOWNLOAD}/{download.file}" class="btn btn-outline cta download-link" rel="noopener">
+            <span class="download-label"><Download size={18} /> {download.label}</span>
+            <span class="download-hint">{t(download.hint)}</span>
           </a>
         {/each}
       </div>
@@ -397,6 +403,25 @@
   .download .cta {
     white-space: nowrap;
     padding: 0 20px;
+  }
+
+  .download-link {
+    flex-direction: column;
+    height: auto;
+    padding: 10px 20px;
+    gap: 2px;
+  }
+
+  .download-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .download-hint {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text2);
   }
 
   .download-note {
