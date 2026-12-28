@@ -3,7 +3,7 @@
   import { A } from '$lib/api.svelte.js';
   import { locale, t } from '$lib/i18n.svelte.js';
   import { onMount } from 'svelte';
-  import { ListTodo, Timer, ListChecks, Tags, CalendarDays, LayoutDashboard, Check, Download } from '@lucide/svelte';
+  import { ListTodo, Timer, ListChecks, Tags, CalendarDays, LayoutDashboard, Check, Download, Heart } from '@lucide/svelte';
 
   // shortcut: the file names carry the version, so bump DESKTOP_VERSION with each desktop release.
   const DESKTOP_VERSION = '0.2.2';
@@ -133,7 +133,9 @@
       <p>
         &copy; {new Date().getFullYear()} {t('appName')}. {t('landingRights')}
         <span aria-hidden="true">·</span>
-        Desarrollado por <a href="https://treis.cc" class="underline">Trace</a>
+        {t('landingMadeWith')} <Heart size={13} class="footer-heart" role="img" aria-label={t('landingLove')} />
+        {t('landingMadeBy')}
+        <a href="https://treis.cc" class="underline">Trace</a>
       </p>
     </footer>
   </div>
@@ -442,6 +444,13 @@
   .final .hero-actions {
     max-width: 420px;
     margin: 0 auto;
+  }
+
+  .landing-footer :global(.footer-heart) {
+    display: inline-block;
+    vertical-align: -2px;
+    color: var(--red);
+    fill: currentColor;
   }
 
   .landing-footer {
